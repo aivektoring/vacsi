@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi lesz a vacsi?</title>
+<meta name="description" content="Tervezd meg a családi vacsorát 10 napra előre – az étel aznap 15 óráig módosítható!">
+<meta property="og:title" content="Mi lesz a vacsi?">
+<meta property="og:description" content="Tervezd meg a családi vacsorát 10 napra előre – az étel aznap 15 óráig módosítható!">
+<meta name="theme-color" content="#0f2a22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vacsi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a22;--bg2:#0b211b;--card:#15382d;--card2:#1b4437;--line:rgba(217,178,95,.22);--ink:#f6efe2;--mut:#aebfb4;--gold:#d9b25f;--red:#c8384a;--leaf:#93c48c;--cream:#f6efe2}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(24px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+/* header */
+header{position:relative;overflow:hidden;padding:22px 0 18px;background:radial-gradient(120% 90% at 50% 0%,#1d4a3c 0%,var(--bg) 70%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 6px;border:1px solid rgba(255,255,255,.18);border-radius:22px;font-size:15px;font-weight:600;background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(200,56,74,.35)}
+.me .av{background:#fff;color:var(--red)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:600;font-size:14px}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line)}
+.icon svg{width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round}
+h1{font-size:42px;margin-top:22px;letter-spacing:-.01em}
+h1 span{color:var(--gold)}
+.sub{color:var(--mut);margin:8px 0 0;font-size:15px}
+.clock{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 12px;border-radius:999px;background:rgba(217,178,95,.12);color:var(--gold);font-size:14px;font-weight:500}
+.clock.off{background:rgba(200,56,74,.16);color:#f1a7b0}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.flake{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translate(18px,240px);opacity:0}}
+header .wrap{position:relative;z-index:1}
+.sleigh{position:absolute;top:62px;left:0;width:92px;z-index:0;pointer-events:none;opacity:.92;animation:fly 15s linear 1s infinite;transform:translateX(-130px)}
+.sleigh svg{display:block;width:100%;overflow:visible}
+.sleigh .bob{animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes fly{0%{transform:translate(-130px,10px)}70%{transform:translate(calc(100vw + 30px),-18px)}100%{transform:translate(calc(100vw + 30px),-18px)}}
+@keyframes bob{to{transform:translateY(-2.5px)}}
+#bgi{position:fixed;inset:0;z-index:-1;background:center/cover no-repeat}
+body.hasbg{background:transparent}
+.hasbg header{background:linear-gradient(rgba(11,33,27,.45),transparent)}
+.hasbg .status,.hasbg .dish:not(.add){background:rgba(21,56,45,.9)}
+.garland{position:absolute;right:-20px;top:64px;width:150px;opacity:.9;pointer-events:none}
+/* tabs */
+.tabs{display:flex;gap:6px;padding:5px;margin:18px 0 0;background:var(--bg2);border-radius:16px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;min-width:78px;padding:0 12px;height:48px;border-radius:12px;font-weight:500;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.tab .ok{font-style:normal;color:var(--gold)}
+.tab small{font-size:12px;font-weight:400;opacity:.8}
+.tab[aria-selected=true]{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+/* status */
+.status{margin-top:16px;background:var(--card);border-radius:22px;padding:18px;border:1px solid var(--line)}
+.lead{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}
+.lead svg{width:76px;height:76px}
+.k{font-size:13px;color:var(--mut)}
+.lead h2{font-size:24px;margin-top:3px}
+.lead .k b{color:var(--gold);font-weight:600}
+.bars{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.bars li{display:block;font-size:14px}
+.bars .br{display:flex;align-items:center;gap:8px;margin-top:3px}
+.bars .br small{font-size:12px;color:var(--mut);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .bt{flex:0 0 42%;height:6px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.bars .bt i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.bars li:not(:first-child) .bt i{background:rgba(217,178,95,.5)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.head strong{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600;color:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;background:rgba(255,255,255,.05);font-size:13px}
+.chip .av{width:22px;height:22px;font-size:11px}
+.chip:not(.no){background:rgba(200,56,74,.22);color:#fff}
+.chip.no .av{background:rgba(255,255,255,.14);color:var(--mut)}
+.chip em{font-style:normal;color:var(--gold);font-weight:600}
+.wishes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--mut)}
+.wishes b{color:var(--ink);font-weight:500}
+.who-ate{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.who-ate li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04);font-size:14px}
+.who-ate li.me-row{background:rgba(217,178,95,.1)}
+.who-ate .ph,.who-ate svg{width:40px;height:40px;flex:none}
+.who-ate .av{flex:none}
+.who-ate .t{min-width:0;flex:1}
+.who-ate .t b{display:block;font-weight:500;color:var(--ink)}
+.who-ate .t span{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.who-ate li.none .t b{color:var(--mut);font-weight:400}
+.dish .vs{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
+.dish .vs i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:9px;background:rgba(200,56,74,.85);color:#fff}
+.ev{margin-top:14px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(217,178,95,.13),rgba(200,56,74,.1));border:1px solid var(--line)}
+.evh{margin:0;font-family:Fraunces,Georgia,serif;font-size:18px;color:var(--gold)}
+.q{display:flex;gap:10px;margin-top:12px}
+.qe{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:18px}
+.qb{flex:1}
+.qb b{display:block;font-weight:500;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.pills button{flex:none;height:34px;padding:0 11px;border-radius:18px;background:var(--bg2);border:1px solid transparent;font-size:14px;color:var(--mut)}
+.pills button[aria-pressed=true]{background:var(--gold);color:#1b2a22;font-weight:600}
+.stepr{display:flex;align-items:center;gap:10px;margin-top:7px}
+.stepr button{width:38px;height:38px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);font-size:20px;color:var(--gold)}
+.stepr output{min-width:22px;text-align:center;font-family:Fraunces,Georgia,serif;font-size:24px;color:var(--ink)}
+.stepr .gl{font-size:14px;color:var(--mut)}
+.ev button:disabled{opacity:.45}
+.evs{margin:8px 0 0;line-height:1.6}
+.wheel{position:relative;display:flex;align-items:center;justify-content:center;gap:2px;margin-top:8px;height:120px;border-radius:16px;background:var(--bg2);max-width:220px}
+.wheel::before{content:'';position:absolute;left:10px;right:10px;top:40px;height:40px;border-radius:10px;background:rgba(217,178,95,.15);pointer-events:none}
+.wcol{position:relative;width:64px;height:120px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;padding:40px 0;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);overscroll-behavior:contain}
+.wcol::-webkit-scrollbar{display:none}
+.wcol div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:24px;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
+.wc{position:relative;font-size:24px;color:var(--gold)}
+.wnote{margin:6px 0 0;font-size:13px;color:var(--mut)}
+.qs{align-items:center}
+.swl{display:block;font-size:13px;color:var(--mut);min-height:18px}
+.sw{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.18);transition:background .2s}
+.sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-checked=true]{background:#34c759}
+.sw[aria-checked=true] i{transform:translateX(20px)}
+.ftree{position:absolute;top:-44px;width:26px;z-index:0;pointer-events:none;animation:tfall 7.5s linear forwards}
+.ftree svg{display:block;width:100%}
+@keyframes tfall{0%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(18px,160px) rotate(10deg)}100%{transform:translate(-6px,330px) rotate(-8deg);opacity:0}}
+.tops{display:flex;gap:8px}
+#musBtn.off svg{opacity:.45}
+#musBtn.off::after{content:'';position:absolute;width:24px;height:2px;background:var(--gold);transform:rotate(-45deg)}
+#musBtn{position:relative}
+.dish .tag.fest{background:linear-gradient(90deg,#c8384a,#a92d3d);box-shadow:0 0 0 1px rgba(217,178,95,.6)}
+.seg.lang button b{font-size:16px}
+.mine{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:16px;background:rgba(217,178,95,.1);font-size:14px}
+.mine svg{width:44px;height:44px;flex:none}
+.mine b{display:block;font-size:15px}
+/* grid */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.bar h3{font-size:24px}
+.search{width:100%;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px;margin-bottom:14px}
+.search::placeholder{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dish{position:relative;text-align:left;background:var(--card);border-radius:20px;padding:10px 12px 14px;border:1px solid transparent;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.dish:active{transform:scale(.97)}
+.dish svg{width:100%;aspect-ratio:1;max-width:130px;align-self:center}
+.dish b{font-weight:500;font-size:15px;line-height:1.25}
+.dish small{color:var(--mut);font-size:13px}
+.dish small.cost{color:var(--gold);margin-top:-2px}
+.dish.sel{border-color:var(--gold);background:var(--card2)}
+.dish .n{position:absolute;top:10px;right:10px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:var(--gold);color:#1b2a22;font-size:13px;font-weight:600;display:grid;place-items:center}
+.dish .tag{position:absolute;top:10px;left:10px;font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(200,56,74,.85);color:#fff}
+.add{border:1.5px dashed var(--line);background:none;justify-content:center;align-items:center;min-height:200px;color:var(--gold);font-weight:500}
+.add span{font-size:34px;line-height:1;font-weight:300}
+/* plate art */
+.art .p{fill:rgba(255,255,255,.035);stroke:rgba(217,178,95,.28);stroke-width:1.2}
+.art .s{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.art .w{fill:rgba(246,239,226,.92)}
+.art .b{fill:rgba(217,178,95,.22)}
+.art .bb{fill:rgba(217,178,95,.55)}
+.art .r{fill:var(--red)}
+.art .y{fill:var(--gold)}
+.art .v{fill:rgba(147,196,140,.25);stroke:var(--leaf);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.art .g{fill:var(--leaf)}
+/* sheet */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(5,15,12,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .25s;border-top:1px solid var(--line)}
+.veil.on .sheet{transform:none}
+.shd{position:sticky;top:-10px;z-index:3;display:flex;align-items:center;justify-content:center;height:44px;margin:-10px -20px 6px;background:var(--card);border-radius:28px 28px 0 0;touch-action:none}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.shx{position:absolute;right:12px;top:6px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--ink);font-size:22px;line-height:1;display:grid;place-items:center}
+.sheet.drag{transition:none}
+.sheet .hero{width:170px;height:170px;display:block;margin:0 auto}
+.ph{display:block;border-radius:50%;object-fit:cover;aspect-ratio:1;box-shadow:0 0 0 2px rgba(217,178,95,.45),0 6px 18px rgba(0,0,0,.35)}
+.dish .ph{width:86%;max-width:130px;align-self:center;margin:6px 0 4px}
+.lead .ph{width:76px;height:76px}
+.mine .ph{width:44px;height:44px;flex:none}
+.phrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.phrow button,.phrow label{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);font-size:14px;color:var(--gold);display:inline-flex;align-items:center;cursor:pointer}
+.fsrch{display:flex;gap:8px;margin-top:14px}
+.fsrch .field{flex:1;margin:0}
+.fsrch button{flex:none;height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--line);color:var(--gold);font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.fgrid button{padding:0;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--bg2);border:2px solid transparent}
+.fgrid button:active{border-color:var(--gold)}
+.fgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.phrow input{position:absolute;width:1px;height:1px;opacity:0}
+.sheet h2{font-size:28px;text-align:center}
+.sheet .k{text-align:center;margin-top:6px}
+.lbl{display:block;font-size:14px;color:var(--mut);margin:20px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:58px;border-radius:14px;background:var(--bg2);border:1px solid transparent;font-size:13px;color:var(--mut);line-height:1.2;padding:6px}
+.seg button b{display:block;font-size:19px;color:var(--ink);font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:rgba(217,178,95,.12);color:var(--ink)}
+.field{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px}
+.field::placeholder{color:rgba(174,191,180,.7)}
+.go{width:100%;height:54px;border-radius:16px;background:var(--gold);color:#1b2a22;font-weight:600;font-size:17px;margin-top:22px}
+.go:disabled{opacity:.4}
+.ghost{width:100%;height:46px;margin-top:8px;color:var(--mut);font-size:15px}
+.ghost.red{color:#f1a7b0}
+.late{margin-top:16px;padding:16px;border-radius:18px;text-align:center;background:rgba(200,56,74,.18);border:1px solid rgba(200,56,74,.45)}
+.late b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px;letter-spacing:.04em;color:#f1a7b0}
+.late span{display:block;font-size:16px;color:var(--ink);margin-top:2px}
+.late small{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0}
+.who{display:grid;gap:8px;margin-top:18px}
+.who button{display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;border-radius:16px;background:var(--bg2);font-size:17px;font-weight:500;text-align:left}
+.who button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.names{display:grid;gap:8px}
+/* gift */
+.gift{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:rgba(5,15,12,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.gift.on{opacity:1;pointer-events:auto}
+.card{width:100%;max-width:360px;text-align:center;background:linear-gradient(170deg,#1d4a3c,#12332a);border:1px solid var(--line);border-radius:28px;padding:28px 22px 22px;transform:scale(.9);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.gift.on .card{transform:none}
+.card svg{width:120px;height:120px}
+.gift.on .lid{animation:lid .9s .25s both}
+.gift.on .shake{animation:shake .6s .2s both}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-10deg)}40%{transform:rotate(9deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+#greedy .card{background:linear-gradient(170deg,#4a1d26,#2a121a);border-color:rgba(241,167,176,.35)}
+#greedy h2{color:#f1a7b0}
+@keyframes lid{0%{transform:none}40%{transform:translateY(-14px) rotate(-8deg)}100%{transform:translateY(-10px) rotate(-14deg)}}
+.card .k{text-transform:none;margin-top:8px}
+.card h2{font-size:28px;margin-top:6px}
+.card .big{font-family:Fraunces,Georgia,serif;font-size:40px;color:var(--gold);margin:14px 0 4px;line-height:1}
+.card p{color:var(--mut);margin:6px 0 0;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#12332a;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:.25s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.inst{display:none;align-items:flex-start;gap:12px;margin-top:16px;padding:14px;border-radius:18px;background:rgba(217,178,95,.12);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.inst.on{display:flex}
+.inst img{width:44px;height:44px;border-radius:11px;flex:none}
+.inst b{display:block;font-size:15px;margin-bottom:2px}
+.inst .x{margin-left:auto;width:32px;height:32px;flex:none;color:var(--mut);font-size:22px;line-height:1}
+.inst svg{width:16px;height:16px;vertical-align:-3px;stroke:var(--gold);fill:none;stroke-width:2}
+.inst .go{height:40px;margin-top:10px;font-size:15px;width:auto;padding:0 18px}
+.credits{color:var(--mut);text-decoration:underline;font-size:13px;margin-top:8px;min-height:44px}
+.cred{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0}
+.cred a,.credlist a{color:var(--mut)}
+.credlist{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px;color:var(--mut)}
+.credlist b{color:var(--ink);font-weight:500}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.flake,.sleigh,.ftree{display:none}}
+</style>
+</head>
+<body>
+<div id="bgi" aria-hidden="true"></div>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <button class="me" id="meBtn" aria-label="Ki vagyok én?"><span class="av" id="meAv">?</span><span id="meName">Ki vagy?</span></button>
+      <div class="tops"><button class="icon" id="musBtn" aria-label="Zene"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button><button class="icon" id="setBtn" aria-label="Beállítások"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button></div>
+    </div>
+    <h1>Mi lesz a <span>vacsi?</span></h1>
+    <p class="sub" id="today">10 napra előre, étel aznap 15 óráig.</p>
+    <div class="clock" id="clock"><span class="dot"></span><span id="clockT">…</span></div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="inst" id="inst"><img src="icon-192.png" alt=""><div id="instT"></div><button class="x" id="instX" aria-label="Bezárás">×</button></div>
+  <section class="status" id="status" aria-live="polite"><p class="k">Betöltés…</p></section>
+  <div class="bar"><h3 id="menuH">Étlap</h3><span class="k" id="cnt"></span></div>
+  <input class="search" id="q" type="search" placeholder="Keresés az ételek között" autocomplete="off">
+  <div class="grid" id="grid"></div>
+  <footer id="foot"><span id="footT"></span><br><button class="credits" id="credBtn">A fotók forrása</button></footer>
+</main>
+
+<div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="gift" id="gift" role="dialog" aria-modal="true">
+  <div class="card">
+    <svg viewBox="0 0 120 120" class="art" aria-hidden="true">
+      <rect x="26" y="54" width="68" height="50" rx="6" fill="#c8384a"/>
+      <rect x="55" y="54" width="10" height="50" fill="#d9b25f"/>
+      <g class="lid" style="transform-origin:28px 50px"><rect x="20" y="40" width="80" height="16" rx="5" fill="#a92d3d"/><rect x="55" y="40" width="10" height="16" fill="#d9b25f"/>
+      <path d="M60 40c-8-14-24-14-20-4 2 5 12 5 20 4zM60 40c8-14 24-14 20-4-2 5-12 5-20 4z" fill="none" stroke="#d9b25f" stroke-width="4" stroke-linejoin="round"/></g>
+      <g fill="#f6efe2"><circle cx="18" cy="24" r="2"/><circle cx="102" cy="30" r="2.5"/><circle cx="96" cy="12" r="1.5"/><circle cx="30" cy="10" r="1.5"/></g>
+    </svg>
+    <p class="k" id="gK">Meglepetés!</p>
+    <h2 id="gH"></h2>
+    <p id="gP1"></p>
+    <div class="big" id="gBig">2 × 15 perc</div>
+    <p id="gP2"></p>
+    <button class="go" id="gOk">Benne vagyok</button>
+  </div>
+</div>
+<div class="gift" id="greedy" role="dialog" aria-modal="true">
+  <div class="card">
+    <svg viewBox="0 0 120 120" class="shake" aria-hidden="true" style="transform-origin:60px 100px">
+      <rect x="26" y="50" width="68" height="54" rx="6" fill="#c8384a"/><rect x="55" y="50" width="10" height="54" fill="#d9b25f"/>
+      <rect x="20" y="38" width="80" height="16" rx="5" fill="#a92d3d"/><rect x="55" y="38" width="10" height="16" fill="#d9b25f"/>
+      <path d="M60 38c-8-14-24-14-20-4 2 5 12 5 20 4zM60 38c8-14 24-14 20-4-2 5-12 5-20 4z" fill="none" stroke="#d9b25f" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="44" y="66" width="32" height="26" rx="4" fill="#f6efe2"/><path d="M50 66v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#f6efe2" stroke-width="5"/><circle cx="60" cy="77" r="3.5" fill="#c8384a"/><path d="M60 79v6" stroke="#c8384a" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <p class="k" id="grK">Hoppá!</p>
+    <h2 id="grH">Ne legyél mohó!</h2>
+    <p id="grP"></p>
+    <div class="big" id="grBig"></div>
+    <p id="grP2">Addig válassz valami mást az étlapról.</p>
+    <button class="go" id="grOk">Rendben, kivárom</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+
+<script>
+{
+const N = 5, BASE = N;
+const DEF_NAMES = ['Jutka','Sanyi','Vivi','Vanda','Vani'];
+
+/* ---------- plate art ---------- */
+const P = '<circle class="p" cx="50" cy="50" r="45"/>';
+const egg = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="s w" d="M-14 1c-2-10 8-13 13-12 6-4 14 0 15 6 6 5 2 13-5 14-5 5-14 4-17-1-5-1-7-4-6-7z"/><circle class="y" cx="0" cy="0" r="5.5"/></g>`;
+const half = (x,y) => `<ellipse class="s w" cx="${x}" cy="${y}" rx="8" ry="10"/><circle class="y" cx="${x}" cy="${y+1}" r="4.3"/>`;
+const leaf = (x,y,a=0,s=1) => `<path class="v" transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M0 0q8-10 18 0q-10 10-18 0zM2 0h13"/>`;
+const tom = (x,y,r=6) => `<circle class="r" cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="none" stroke="rgba(246,239,226,.55)" stroke-width="1.2" stroke-dasharray="2 2.4"/>`;
+const toast = (x,y,s=1,a=0,c='b') => `<path class="s ${c}" transform="translate(${x} ${y}) rotate(${a}) scale(${s})" d="M-13 13V-3a7 7 0 0 1 3-12h20a7 7 0 0 1 3 12v16z"/>`;
+const saus = (x,y,l,a=0) => `<rect class="s r" x="${-l/2}" y="-4.5" width="${l}" height="9" rx="4.5" transform="translate(${x} ${y}) rotate(${a})"/>`;
+const bowl = (x,y,w,fill='') => `<path class="s ${fill}" d="M${x-w} ${y}h${2*w}a${w} ${w*.85} 0 0 1-${2*w} 0z"/>`;
+const star = (x,y,r) => { let d=''; for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2, rr=i%2?r*.45:r; d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)} return `<path class="y" d="${d}z"/>` };
+const noodles = (x,y,w,rows) => rows.map(dy => `<path class="s" d="M${x-w} ${y+dy}q3-5 6 0t6 0t6 0t6 0t6 0t6 0"/>`).join('');
+const spiral = (x,y,s=1) => `<path class="s b" transform="translate(${x} ${y}) scale(${s})" d="M0 0a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0a8 8 0 0 1-16 0a10 10 0 0 1 20 0"/>`;
+const pan = (x,y,r,inner='') => `<path class="s" d="M${x+r*.7} ${y+r*.7}l14 14"/><circle class="s" cx="${x}" cy="${y}" r="${r}"/>${inner}`;
+const cloche = `<path class="s b" d="M24 64a26 26 0 0 1 52 0z"/><path class="s" d="M18 66h64M50 38v-4"/><circle class="y" cx="50" cy="31" r="3"/>`;
+
+const DISHES = [
+ {id:'camembert',n:'Sütőben sült camembert paradicsommal és bagettel',t:20,c:4000,a:`<circle class="s w" cx="42" cy="42" r="18"/><path class="s" d="M42 42l17-6M42 42l14 12"/><path class="bb" d="M56 37l3 9-2 7z"/>${tom(72,30,6)}${tom(76,46,5)}<path class="s b" d="M20 76q30-16 58-20q7 1 3 8q-28 11-57 19q-7-1-4-7z"/><path class="s" d="M34 75l5-6M48 70l5-6M62 65l5-6"/>`},
+ {id:'virsli',n:'Karikára vágott sült virsli salátával',t:15,c:3500,a:[[34,38],[48,32],[40,52],[55,47],[30,62],[48,63]].map(([x,y])=>`<circle class="s r" cx="${x}" cy="${y}" r="7"/><circle cx="${x}" cy="${y}" r="3" fill="none" stroke="rgba(246,239,226,.6)" stroke-width="1.3"/>`).join('')+leaf(62,58,-30)+leaf(66,68,10)+leaf(60,72,-70)+tom(72,40,5)},
+ {id:'zsemle',n:'Töltött zsemle',t:25,c:4500,a:`<ellipse class="s b" cx="50" cy="55" rx="28" ry="19"/><path class="r" d="M28 51q22-10 44 0q-22 6-44 0z"/><path class="s" d="M26 50q24-12 48 0"/>${leaf(30,47,-160,.7)}<path class="s" d="M40 64l3-2M52 66l3-2M60 62l3-2"/>`},
+ {id:'meleg',n:'Melegszendvics',t:15,c:4000,a:`${toast(50,52,1.75)}<path class="y" d="M30 34h40v10q-4 6-6 0q-3 9-7 1q-4 6-8 0q-3 7-6 0q-4 7-8 0q-3 5-5 0z" opacity=".85"/>${tom(42,58,5)}${tom(58,60,5)}`},
+ {id:'stefi',n:'„Stefi-féle” melegszendvics',t:20,c:4500,tag:'Stefi',a:`${toast(42,56,1.35,-12)}${toast(58,48,1.35,10,'bb')}<path class="r" d="M46 50q12-6 24 2" opacity=".9"/>${star(74,26,8)}`},
+ {id:'csirke',n:'Sült csirkefalatok salátával',t:25,c:5500,a:[[30,40,10],[44,34,-8],[38,52,20],[54,48,0],[46,62,-15],[30,60,5]].map(([x,y,a])=>`<rect class="s bb" x="-6" y="-6" width="12" height="12" rx="3.5" transform="translate(${x} ${y}) rotate(${a})"/>`).join('')+leaf(62,40,-20)+leaf(64,56,20)+leaf(58,68,-60)+tom(74,48,5)},
+ {id:'langos',n:'Lángos',t:30,c:3000,a:`<path class="s bb" d="M20 52c-3-16 12-28 30-27 18-3 32 8 31 22 3 16-12 28-30 27-18 3-34-6-31-22z"/><path class="s w" d="M34 42l8 3M46 38l5 6M58 40l7 1M38 54l6 4M52 52l7 4M62 50l6-2M44 64l6 0M58 62l5 3" stroke="#f6efe2"/>`},
+ {id:'tortilla',n:'Tortilla főtt tojással és avokádóval',t:15,c:5000,a:`<path class="s b" d="M18 70L48 20l34 50z"/><path class="s" d="M26 64q22-10 48 0"/>${half(40,52)}<path class="v" d="M54 42q10-6 14 6q2 10-8 10q-10-2-6-16z"/><circle class="y" cx="60" cy="50" r="3"/>`},
+ {id:'tojaskrem',n:'Tojáskrém',t:20,c:3000,a:`${bowl(42,46,22,'w')}<path class="y" d="M26 46q16-8 32 0z" opacity=".7"/>${leaf(36,40,-20,.6)}${half(70,40)}${toast(66,68,.9,15)}`},
+ {id:'avokado',n:'Avokádókrém',t:10,c:4000,a:`${bowl(40,48,22)}<path class="g" d="M20 48q20-10 40 0z" opacity=".8"/><path class="v" d="M66 34q-6-14 6-14q12 0 6 14q8 14-6 18q-14-4-6-18z"/><circle class="y" cx="72" cy="40" r="5"/>${toast(40,74,.8,-80)}`},
+ {id:'hotdog',n:'Hot dog',t:15,c:4000,a:`<path class="s bb" d="M20 60q30-30 62-6q4 6-4 8q-28-20-54 4q-6 0-4-6z"/>${saus(50,52,58,-20)}<path class="y" d="M28 60l4-6 4 4 4-7 4 5 4-7 4 4 4-7 4 3 3-6" fill="none" stroke="#d9b25f" stroke-width="2.4" stroke-linejoin="round"/><path class="s b" d="M18 66q32-28 66-8q2 8-6 8q-26-16-54 6q-8 0-6-6z"/>`},
+ {id:'pizza',n:'Házi készítésű pizza',t:30,c:4500,a:`<circle class="s bb" cx="50" cy="50" r="32"/><circle class="r" cx="50" cy="50" r="26" opacity=".85"/><path class="s" d="M50 18v64M22 34l56 32M22 66l56-32" stroke="#f6efe2" stroke-width="1.4"/>${[[40,36],[62,40],[36,58],[58,62],[50,48]].map(([x,y])=>`<circle class="w" cx="${x}" cy="${y}" r="4"/>`).join('')}${leaf(62,52,40,.6)}${leaf(36,46,-40,.6)}`},
+ {id:'bundas',n:'Bundás kenyér',t:15,c:2500,a:`${toast(42,48,1.4,-10,'bb')}${toast(60,58,1.4,8,'bb')}<path class="w" d="M50 46q6-4 10 2q-4 6-10-2zM62 60q4-3 7 1q-3 5-7-1z" opacity=".7"/>`},
+ {id:'gofri',n:'Gofri',t:20,c:2500,a:`<rect class="s bb" x="24" y="24" width="52" height="52" rx="10" transform="rotate(-8 50 50)"/><path class="s" transform="rotate(-8 50 50)" d="M37 26v48M50 26v48M63 26v48M26 37h48M26 50h48M26 63h48" stroke-width="1.6"/><circle class="r" cx="70" cy="30" r="5"/><circle class="r" cx="76" cy="40" r="4"/><path class="w" d="M30 70q6-10 14-2q-6 8-14 2z"/>`},
+ {id:'palacsinta',n:'Palacsinta',t:25,c:3000,a:[34,50,66].map((y,i)=>`<rect class="s bb" x="22" y="${y-7}" width="56" height="14" rx="7" transform="rotate(-12 50 50)"/><ellipse class="s r" cx="${22+(i%2)*2}" cy="${y+5}" rx="3" ry="6" transform="rotate(-12 50 50)"/>`).join('')+`<path class="r" d="M60 32q4 6 0 10" opacity=".9"/>`},
+ {id:'sajtgolyo',n:'Fritőzben sült sajtgolyó',t:30,c:6000,a:[[38,62],[52,62],[66,62],[45,49],[59,49],[52,36]].map(([x,y])=>`<circle class="s bb" cx="${x}" cy="${y}" r="7.5"/><path d="M${x-3} ${y-2}h1M${x+2} ${y+2}h1M${x+2} ${y-3}h1" stroke="#0f2a22" stroke-width="1.6" stroke-linecap="round"/>`).join('')+leaf(22,70,-20,.7)},
+ {id:'bruschetta',n:'Bruschetta',t:15,c:3000,a:`<path class="s b" d="M18 46q4-10 14-8l24 6q8 4 2 12l-6 6q-6 4-14 0l-18-6q-6-4-2-10z"/><path class="s b" d="M44 66q4-10 14-8l20 4q8 4 2 12l-4 4q-6 4-14 0l-16-4q-6-4-2-8z"/>${[[30,46],[38,50],[46,48],[56,66],[64,70],[70,66]].map(([x,y])=>`<rect class="r" x="${x-3}" y="${y-3}" width="6" height="6" rx="1.5"/>`).join('')}${leaf(34,40,-10,.5)}${leaf(60,60,-10,.5)}`},
+ {id:'tejberizs',n:'Tejberizs',t:30,c:2000,a:`${bowl(50,44,30,'w')}<path class="w" d="M20 44q30-10 60 0z"/>${[[34,41],[42,39],[50,40],[58,39],[66,41],[46,43],[56,43]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2" ry="1.2" fill="#c9b99c"/>`).join('')}${star(50,24,7)}<path class="s" d="M30 30l3-3M68 28l3 3"/>`},
+ {id:'teszta',n:'Diós vagy mákos tészta',t:20,c:2500,a:`${bowl(50,44,30)}${noodles(32,32,0,[0,5,10])}${[[36,30],[48,28],[60,31],[44,36],[56,37],[66,34]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?1.6:2.4}" fill="${i%2?'#d9b25f':'#26302c'}" stroke="#d9b25f" stroke-width=".6"/>`).join('')}`},
+ {id:'vivi',n:'Leveles tésztás tekercs „Vivi módra”',t:30,c:4500,tag:'Vivi',a:`${spiral(32,44,.9)}${spiral(58,40,.9)}${spiral(44,64,.9)}${spiral(70,62,.75)}${star(76,24,7)}`},
+ {id:'rantotta',n:'Rántotta',t:10,c:3000,a:pan(46,46,26,`<path class="y" d="M30 44q-2-8 8-10q4-6 12-2q10-2 12 6q6 6-2 12q-2 8-12 6q-6 6-12 0q-10 0-6-12z" opacity=".9"/><path class="s" d="M38 42q4 2 6-2M50 52q4 0 4-4" stroke="#f6efe2" stroke-width="1.6"/>${leaf(44,32,-30,.4)}`)},
+ {id:'hamandeggs',n:'Ham and eggs (tojás sonkával)',t:15,c:4000,a:`<path class="s" d="M22 40q8-16 30-12q16 4 10 16q-6 10-24 10q-20 0-16-14z" fill="rgba(200,56,74,.55)"/><path class="s" d="M28 40q12-6 26 0" stroke="#f6efe2" stroke-width="1.3"/>${egg(42,64,1.05)}${egg(68,50,1.05)}`},
+ {id:'bacon',n:'Sült bacon főtt tojással',t:15,c:5000,a:[30,44,58].map(y=>`<path class="s" d="M18 ${y}q8-7 16 0t16 0t16 0" fill="none" stroke="#c8384a" stroke-width="6"/><path class="s" d="M18 ${y}q8-7 16 0t16 0t16 0" stroke="#d9b25f" stroke-width="1.4"/>`).join('')+half(72,40)+half(64,66)},
+ {id:'shakshuka',n:'Shakshuka – tojás paradicsomos-paprikás szószban',t:25,c:3500,neu:1,a:pan(46,46,27,`<circle class="r" cx="46" cy="46" r="23"/>${egg(38,40,.7)}${egg(56,52,.7)}${leaf(40,58,-20,.5)}${leaf(58,34,20,.5)}`)},
+ {id:'paradicsomleves',n:'Paradicsomleves sajtos pirítóssal',t:25,c:3500,neu:1,a:`${bowl(44,46,26)}<path class="r" d="M18 46h52a26 22 0 0 1-52 0z" opacity=".9"/><path class="s" d="M36 34q-4-6 0-10M46 34q-4-6 0-10" stroke-width="1.6"/>${toast(72,66,.9,20)}<path class="y" d="M62 58h16v4q-3 4-5 0q-3 5-6 0q-3 3-5 0z" transform="rotate(20 72 66)"/>`},
+ {id:'tonhal',n:'Tonhalas-kukoricás tészta',t:20,c:4500,neu:1,a:`${bowl(50,46,30)}${noodles(32,34,0,[0,6])}${[[38,40],[50,38],[62,41],[44,43]].map(([x,y])=>`<circle class="y" cx="${x}" cy="${y}" r="2.6"/>`).join('')}<path class="s b" d="M28 22q12-10 26 0q-14 10-26 0zM54 22l8-6v12z"/>`}
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Költségbecslés 5 főre az étel nevéből (átlagos bolti árak, Ft) – ha a felvevő nem adott meg összeget */
+const PRICE = [
+ [/marha|steak|borju/,6500],[/lazac|hal(?!asz)|garnela|rak\b/,6000],[/csirke|pulyka|szarnyas/,3500],[/sertes|karaj|tarja|oldalas|pecsenye|\bhus|rantott hus|porkolt|gulyas/,4000],
+ [/daralt|fasirt|hamburger|burger|bolognai|chili/,3500],[/tonhal/,2400],[/kolbasz/,2500],[/virsli|hot.?dog/,2000],[/sonka/,1800],[/bacon|szalonna/,2500],
+ [/camembert/,2700],[/mozzarella|pizza/,1400],[/sajt|cheddar|trappista|parmezan|feta|rakott/,1500],[/turo/,1200],[/tejfol|tejszin/,600],[/tej\b|tejbe/,500],
+ [/tojas|rantotta|omlett|shakshuka/,1000],[/teszta|spagetti|makaroni|lasagne|nokedli|galuska|csusza/,900],[/rizs|rizott/,600],[/krumpli|burgonya|hasab/,800],
+ [/bab|lencse|csicseri|borso/,1000],[/avokado|guacamole/,2500],[/gomba/,900],[/saláta|salata|paradicsom|paprika|uborka|cukkini|brokkoli|zoldseg|lecso|hagyma|kukorica|repa/,800],
+ [/kenyer|zsemle|bagett|kifli|pirit|szendvics|toast/,1200],[/tortilla|wrap|taco|burrito/,1500],[/leveles/,2000],[/palacsinta|gofri|langos|liszt|pogacsa|fank|rétes|retes/,1500],
+ [/leves/,1000],[/gyumolcs|alma|eper|banan|meggy|barack/,1200],[/csoki|nutella|kakao/,1200],[/dio|mogyoro/,1500],[/mak\b|makos/,900],[/lekvar/,800],[/curry|kokusz/,1200]
+];
+const estCost = name => { const t=String(name||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); let sum=0, hit=0;
+  PRICE.forEach(([re,v])=>{ if(re.test(t)){ sum+=v; hit++ } });
+  return hit ? Math.min(12000,Math.max(1500,Math.round((sum+1000)/500)*500)) : 3500 };
+const costOf = d => d.c || (d.custom ? estCost(d.n) : 0);
+const ft = n => n ? t('5 főre kb. {0} Ft',Math.round(n).toLocaleString(LOC[lang])) : '';
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus = n => { const d=new Date(); d.setDate(d.getDate()+n); return d };
+const dayKey = i => ymd(plus(i));
+const fmt = d => d.toLocaleDateString(LOC[lang],{month:'long',day:'numeric',weekday:'long'});
+const lockedFor = key => { const [y,m,d]=key.split('-').map(Number); return Date.now() >= new Date(y,m-1,d,15,0,0).getTime() };
+const okImg = u => typeof u==='string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+/* Ingyenes fotók a Wikimedia Commonsról: [fájl, oldal, licenc, szerző] */
+const WM='https://upload.wikimedia.org/wikipedia/commons/thumb/', WP='https://commons.wikimedia.org/wiki/File:';
+const STOCK = {"camembert": ["1/14/Baked_Camembert_with_truffle_oil%2C_honey_%26_toast_-_Long_Man_Inn_2024-12-18.jpg/330px-Baked_Camembert_with_truffle_oil%2C_honey_%26_toast_-_Long_Man_Inn_2024-12-18.jpg", "Baked_Camembert_with_truffle_oil,_honey_%26_toast_-_Long_Man_Inn_2024-12-18.jpg", "CC0", "Andy Li"], "virsli": ["c/c7/Sausages_and_salad_at_home.jpg/330px-Sausages_and_salad_at_home.jpg", "Sausages_and_salad_at_home.jpg", "CC BY-SA 4.0", "JIP"], "zsemle": ["0/0b/2023-02-18_Pizzabr%C3%B6tchen_in_Tauberbischofsheim.jpg/330px-2023-02-18_Pizzabr%C3%B6tchen_in_Tauberbischofsheim.jpg", "2023-02-18_Pizzabr%C3%B6tchen_in_Tauberbischofsheim.jpg", "CC BY-SA 4.0", "Triplec85"], "meleg": ["3/3e/Croque_monsieur.jpg/330px-Croque_monsieur.jpg", "Croque_monsieur.jpg", "CC BY-SA 2.5", "Michael Brewer"], "stefi": ["3/3c/Grilled_Cheese_Sandwich_%2816938984390%29.jpg/330px-Grilled_Cheese_Sandwich_%2816938984390%29.jpg", "Grilled_Cheese_Sandwich_(16938984390).jpg", "CC BY-SA 2.0", "Willis Lam"], "csirke": ["1/18/Liat_Portal_for_Foodie_Disorder_-_Dinosaur_Shaped_Chicken_Nuggets_with_Fresh_Salad.jpg/330px-Liat_Portal_for_Foodie_Disorder_-_Dinosaur_Shaped_Chicken_Nuggets_with_Fresh_Salad.jpg", "Liat_Portal_for_Foodie_Disorder_-_Dinosaur_Shaped_Chicken_Nuggets_with_Fresh_Salad.jpg", "CC BY-SA 4.0", "HaJunkiyada"], "langos": ["a/a8/The_last_L%C3%A1ngos.jpg/330px-The_last_L%C3%A1ngos.jpg", "The_last_L%C3%A1ngos.jpg", "CC BY-SA 4.0", "Elekes Andor"], "tortilla": ["e/e3/%D0%A2%D0%BE%D1%80%D1%82%D0%B8%D1%99%D0%B0_%D1%81%D0%BE_%D0%B0%D0%B2%D0%BE%D0%BA%D0%B0%D0%B4%D0%BE%2C_%D1%98%D0%B0%D1%98%D1%86%D0%B0_%D0%B8_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%BA%D0%B0.jpg/330px-%D0%A2%D0%BE%D1%80%D1%82%D0%B8%D1%99%D0%B0_%D1%81%D0%BE_%D0%B0%D0%B2%D0%BE%D0%BA%D0%B0%D0%B4%D0%BE%2C_%D1%98%D0%B0%D1%98%D1%86%D0%B0_%D0%B8_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%BA%D0%B0.jpg", "%D0%A2%D0%BE%D1%80%D1%82%D0%B8%D1%99%D0%B0_%D1%81%D0%BE_%D0%B0%D0%B2%D0%BE%D0%BA%D0%B0%D0%B4%D0%BE,_%D1%98%D0%B0%D1%98%D1%86%D0%B0_%D0%B8_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%BA%D0%B0.jpg", "CC BY 4.0", "Gordana Adzieva"], "tojaskrem": ["f/ff/Egg_Sandwich.jpg/330px-Egg_Sandwich.jpg", "Egg_Sandwich.jpg", "CC BY-SA 4.0", "David Gossow"], "avokado": ["d/d2/Guacamole_in_a_bowl_by_Jon_Sullivan_%284_April_2004%29.jpg/330px-Guacamole_in_a_bowl_by_Jon_Sullivan_%284_April_2004%29.jpg", "Guacamole_in_a_bowl_by_Jon_Sullivan_(4_April_2004).jpg", "Public domain", "Jon Sullivan"], "hotdog": ["a/a2/Hot_dog.02.jpg/330px-Hot_dog.02.jpg", "Hot_dog.02.jpg", "CC BY 2.0", "BuzzFarmers"], "pizza": ["e/ef/Homemade_pizza_%288577169%29.jpg/330px-Homemade_pizza_%288577169%29.jpg", "Homemade_pizza_(8577169).jpg", "CC BY 2.0", "Jeremy Keith from Brighton & Hove, United Kingdom"], "bundas": ["3/35/French_toast_001.jpg/330px-French_toast_001.jpg", "French_toast_001.jpg", "CC0", "Ocdp"], "gofri": ["5/5b/Waffles_with_Strawberries.jpg/330px-Waffles_with_Strawberries.jpg", "Waffles_with_Strawberries.jpg", "CC BY 2.0", "Parkerman & Christie from San Diego, USA"], "palacsinta": ["b/b0/Palatschinke.jpg/330px-Palatschinke.jpg", "Palatschinke.jpg", "Public domain", "Karl Gruber"], "sajtgolyo": ["d/da/Malakoff.jpeg/330px-Malakoff.jpeg", "Malakoff.jpeg", "CC BY-SA 3.0", "Popo le Chien"], "bruschetta": ["8/81/Bruschetta_at_The_Bar_at_MacArthur_Place_-_Sarah_Stierch.jpg/330px-Bruschetta_at_The_Bar_at_MacArthur_Place_-_Sarah_Stierch.jpg", "Bruschetta_at_The_Bar_at_MacArthur_Place_-_Sarah_Stierch.jpg", "CC BY 4.0", "Missvain"], "tejberizs": ["d/dc/Rice_pudding_vanilla_cinnamon.jpg/330px-Rice_pudding_vanilla_cinnamon.jpg", "Rice_pudding_vanilla_cinnamon.jpg", "CC BY-SA 2.0", "Rudi Riet from Washington, DC, United States"], "vivi": ["8/86/Sausage-rolls.jpg/330px-Sausage-rolls.jpg", "Sausage-rolls.jpg", "CC BY-SA 3.0", "Scjessey"], "rantotta": ["2/20/Scrambed_eggs.jpg/330px-Scrambed_eggs.jpg", "Scrambed_eggs.jpg", "CC BY-SA 3.0", "Takeaway"], "hamandeggs": ["6/61/Ham-and-eggs.jpg/330px-Ham-and-eggs.jpg", "Ham-and-eggs.jpg", "CC BY-SA 4.0", "些細な日常"], "bacon": ["b/ba/Cafe_La_Haye_-_March_2022_-_Sarah_Stierch_06.jpg/330px-Cafe_La_Haye_-_March_2022_-_Sarah_Stierch_06.jpg", "Cafe_La_Haye_-_March_2022_-_Sarah_Stierch_06.jpg", "CC BY 4.0", "Missvain"], "shakshuka": ["1/18/Shakshuka_by_Calliopejen1.jpg/330px-Shakshuka_by_Calliopejen1.jpg", "Shakshuka_by_Calliopejen1.jpg", "CC BY-SA 3.0", "Calliopejen1"], "paradicsomleves": ["d/d3/Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg/330px-Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg", "Grilled_cheese_sandwich_with_roasted_tomato_soup.jpg", "CC BY 2.0", "jeffreyw"], "tonhal": ["f/f3/Pasta_with_Tuna_%284690354038%29.jpg/330px-Pasta_with_Tuna_%284690354038%29.jpg", "Pasta_with_Tuna_(4690354038).jpg", "CC BY-SA 2.0", "Katrin Gilger"]};
+Object.assign(STOCK,{"rantotthal": ["7/76/Oberauroff%2C_fried_zander_with_potato_cucumber_salad.jpg/330px-Oberauroff%2C_fried_zander_with_potato_cucumber_salad.jpg", "Oberauroff,_fried_zander_with_potato_cucumber_salad.jpg", "CC0", "Gerda Arendt"], "toltottkaposzta": ["9/95/Szabolcsi_t%C3%B6lt%C3%B6tt_k%C3%A1poszta_tejfellel.jpg/330px-Szabolcsi_t%C3%B6lt%C3%B6tt_k%C3%A1poszta_tejfellel.jpg", "Szabolcsi_t%C3%B6lt%C3%B6tt_k%C3%A1poszta_tejfellel.jpg", "CC BY-SA 4.0", "Xia"], "kacsa": ["4/4e/034_Polish_cuisine%2C_Silesian_cuisine_-_Duck_leg_with_Silesian_dumplings%2C_red_cabbage.jpg/330px-034_Polish_cuisine%2C_Silesian_cuisine_-_Duck_leg_with_Silesian_dumplings%2C_red_cabbage.jpg", "034_Polish_cuisine,_Silesian_cuisine_-_Duck_leg_with_Silesian_dumplings,_red_cabbage.jpg", "CC BY 3.0", "Marek Ślusarczyk (Tupungato) Photo portfolio"], "bejgli": ["b/b9/Bejgli1.jpg/330px-Bejgli1.jpg", "Bejgli1.jpg", "CC BY-SA 4.0", "Hu Totya"], "korhely": ["6/65/Korhelyleves01.jpg/330px-Korhelyleves01.jpg", "Korhelyleves01.jpg", "CC BY-SA 4.0", "EAT&ART TARO"], "lencse": ["5/5f/Linseneintopf_mit_Blutwurst_2.JPG/330px-Linseneintopf_mit_Blutwurst_2.JPG", "Linseneintopf_mit_Blutwurst_2.JPG", "CC0", "Brücke-Osteuropa"], "kocsonya": ["9/9c/GelatinaDiMaiale.JPG/330px-GelatinaDiMaiale.JPG", "GelatinaDiMaiale.JPG", "Public domain", "Gmelfi"], "malac": ["d/df/Roast_Suckling_Pig_%282505471024%29.jpg/330px-Roast_Suckling_Pig_%282505471024%29.jpg", "Roast_Suckling_Pig_(2505471024).jpg", "CC BY-SA 2.0", "Alpha from Melbourne, Australia"], "halaszle": ["b/b3/Hal%C3%A1szl%C3%A9.jpg/330px-Hal%C3%A1szl%C3%A9.jpg", "Hal%C3%A1szl%C3%A9.jpg", "CC BY-SA 2.5", "Themightyquill"], "szvirsli": ["8/81/Frankfurter_W%C3%BCrstchen_im_Joules_Bistro_Wien_1.JPG/330px-Frankfurter_W%C3%BCrstchen_im_Joules_Bistro_Wien_1.JPG", "Frankfurter_W%C3%BCrstchen_im_Joules_Bistro_Wien_1.JPG", "CC BY-SA 4.0", "Dr. Bernd Gross"]});
+/* Ünnepi menü: karácsony (dec. 20–26.), szilveszter és újév (dec. 31.–jan. 1.) */
+const FEST = [
+ {id:'halaszle',n:'Halászlé',t:90,c:9000,fest:'xmas'},
+ {id:'rantotthal',n:'Rántott hal krumplisalátával',t:60,c:9000,fest:'xmas'},
+ {id:'toltottkaposzta',n:'Töltött káposzta',t:120,c:7000,fest:'xmas'},
+ {id:'kacsa',n:'Sült kacsacomb párolt lila káposztával',t:120,c:11000,fest:'xmas'},
+ {id:'bejgli',n:'Mákos és diós bejgli',t:150,c:5000,fest:'xmas'},
+ {id:'szvirsli',n:'Szilveszteri virsli mustárral, tormával',t:10,c:3500,fest:'nye'},
+ {id:'korhely',n:'Korhelyleves',t:60,c:4500,fest:'nye'},
+ {id:'lencse',n:'Lencsefőzelék sült kolbásszal (újévi szerencse)',t:45,c:4000,fest:'nye'},
+ {id:'kocsonya',n:'Kocsonya',t:240,c:6000,fest:'nye'},
+ {id:'malac',n:'Malacsült',t:180,c:10000,fest:'nye'}
+];
+/* Beépített ételek neve angolul és németül */
+const DN = {camembert:['Baked camembert with tomatoes and baguette','Ofen-Camembert mit Tomaten und Baguette'],virsli:['Fried sausage slices with salad','Gebratene Würstchenscheiben mit Salat'],zsemle:['Stuffed bread rolls','Gefüllte Brötchen'],meleg:['Toasted sandwich','Überbackenes Sandwich'],stefi:['Toasted sandwich “Stefi style”','Überbackenes Sandwich „nach Stefi“'],csirke:['Crispy chicken bites with salad','Knusprige Hähnchenhappen mit Salat'],langos:['Lángos (Hungarian fried flatbread)','Lángos (ungarisches Fladenbrot)'],tortilla:['Tortilla with boiled egg and avocado','Tortilla mit gekochtem Ei und Avocado'],tojaskrem:['Egg spread','Eiaufstrich'],avokado:['Avocado dip','Avocadocreme'],hotdog:['Hot dog','Hotdog'],pizza:['Homemade pizza','Hausgemachte Pizza'],bundas:['French toast','Arme Ritter'],gofri:['Waffles','Waffeln'],palacsinta:['Crêpes','Palatschinken'],sajtgolyo:['Deep-fried cheese balls','Frittierte Käsebällchen'],bruschetta:['Bruschetta','Bruschetta'],tejberizs:['Rice pudding','Milchreis'],teszta:['Pasta with walnuts or poppy seeds','Nudeln mit Walnuss oder Mohn'],vivi:['Puff pastry rolls “Vivi style”','Blätterteigschnecken „nach Vivi“'],rantotta:['Scrambled eggs','Rührei'],hamandeggs:['Ham and eggs','Ham and Eggs'],bacon:['Fried bacon with boiled eggs','Gebratener Speck mit gekochten Eiern'],shakshuka:['Shakshuka – eggs in tomato-pepper sauce','Shakshuka – Eier in Tomaten-Paprika-Soße'],paradicsomleves:['Tomato soup with cheese toast','Tomatensuppe mit Käsetoast'],tonhal:['Tuna and sweetcorn pasta','Nudeln mit Thunfisch und Mais'],
+ halaszle:['Hungarian fisherman’s soup','Ungarische Fischersuppe'],rantotthal:['Fried fish with potato salad','Gebackener Fisch mit Kartoffelsalat'],toltottkaposzta:['Stuffed cabbage','Gefüllter Kohl'],kacsa:['Roast duck leg with braised red cabbage','Gebratene Entenkeule mit Rotkraut'],bejgli:['Poppy seed and walnut rolls (bejgli)','Mohn- und Nussstrudel (Bejgli)'],szvirsli:['New Year’s Eve sausages with mustard and horseradish','Silvester-Würstchen mit Senf und Meerrettich'],korhely:['Hangover soup (korhelyleves)','Katersuppe (Korhelyleves)'],lencse:['Lentil stew with sausage (New Year’s luck)','Linseneintopf mit Wurst (Glück im neuen Jahr)'],kocsonya:['Pork aspic','Schweinesülze'],malac:['Roast suckling pig','Spanferkelbraten']};
+/* Felület fordítása: a magyar szöveg a kulcs */
+const TR = {
+en:{'Hoppá!':'Oops!','Ne legyél mohó!':'Don’t be greedy!','Addig válassz valami mást az étlapról.':'Until then, pick something else from the menu.','Rendben, kivárom':'OK, I’ll wait','A karácsonyi menü csak december 24–26-án választható.':'The Christmas menu can only be chosen on 24–26 December.','A szilveszteri menü csak december 31-én és január 1-jén választható.':'The New Year menu can only be chosen on 31 December and 1 January.','dec. 24–26.':'24–26 Dec','dec. 31. és jan. 1.':'31 Dec & 1 Jan','Beállítva: {0}':'Set: {0}','Tekerd be, mikor érsz haza':'Spin to set when you’ll be home','Igen':'Yes','Nem':'No','+{0} fő vendég':'+{0} guest(s)','+{0} vendég':'+{0} guest(s)','2 × 15 perc':'2 × 15 min','5 főre kb. {0} Ft':'approx. {0} HUF for 5','A fotók forrása':'Photo credits','A neved – csak a sajátodat írhatod át':'Your name – you can only change your own','A szavazatok közösen mentődnek, mindenki ugyanazt látja.':'Votes are shared – everyone sees the same.','A szavazás erre a napra 15:00-kor lezárult. Nézelődni lehet, szavazni már nem.':'Voting for this day closed at 3 pm. You can look, but not vote.','A te estéd':'Your evening','A te választásod':'Your choice','A vacsorához tőled kért segítség:':'Your help for dinner:','Alap háttér':'Default background','Az ételfotók a Wikimedia Commons szabad felhasználású képei. Köszönjük a fotósoknak!':'The food photos are free images from Wikimedia Commons. Thanks to the photographers!','Aznap 15 óráig bármikor módosíthatod. Érkezés, alvás, vendégek: „A te estéd” kártyán.':'You can change it until 3 pm that day. Arrival, sleeping, guests: on the “Your evening” card.','Benne vagyok':'I’m in','Bezárás':'Close','Beállítások':'Settings','Biztosan nem {0} vagy? Csak akkor válts, ha ez nem a te telefonod.':'Are you sure you are not {0}? Only switch if this is not your phone.','Bővítsd a családi étlapot.':'Add to the family menu.','ELKÉSTÉL…':'TOO LATE…','10 napra előre tervezhetsz – az ételt aznap 15 óráig módosíthatod.':'Plan a week ahead – change it until 3 pm on the day.','Egy koppintás, és ott lesz a többi app mellett.':'One tap and it sits next to your other apps.','Elkészítési idő (perc)':'Preparation time (min)','Elmentve':'Saved','Ennyien vacsorázunk':'At dinner','Erre a napra 15:00-kor lezárult a szavazás':'Voting for this day closed at 3 pm','Erre a napra már lezárult (15:00).':'Closed for this day (3 pm).','Ezt kérem':'I want this','Ezt választottad, még időben.':'You chose this in time.','Ezzel lecseréled a korábbi választásodat: {0}.':'This replaces your earlier choice: {0}.','Felkerült az étlapra':'Added to the menu','Felkerült az étlapra!':'Added to the menu!','Forrás: Wikipédia / Wikimedia Commons. A fotós nevét a kép alatt feltüntetjük.':'Source: Wikipedia / Wikimedia Commons. The photographer is credited under the picture.','Fotó':'Photo','Fotó elmentve – mindenki ezt látja':'Photo saved – everyone sees it','Fotó feldolgozása…':'Processing photo…','Fotó keresése':'Find a photo','Fotó mentése…':'Saving photo…','Fotó törölve':'Photo deleted','Fotó választása':'Choose a photo','Fotók keresése…':'Searching photos…','Ha a telefonodra is kiraknád: koppints jobb felül a ••• gombra, majd „Megnyitás böngészőben”, és ott tedd a főképernyőre.':'To put it on your phone: tap ••• at the top right, then “Open in browser”, and add it to your home screen there.','Holnap':'Tomorrow','Holnap este':'Tomorrow evening','Hozzáadás':'Add','Hány főt hozol magaddal vacsira?':'How many guests are you bringing?','Hány órára érsz haza?':'What time will you be home?','Háttér beállítva':'Background set','Háttérkép – csak ezen a telefonon':'Background – on this phone only','Igen, itthon':'Yes, at home','Itthon alszik: {0} fő':'Sleeping at home: {0}','Itthon alszol?':'Sleeping at home tonight?','Karácsony':'Christmas','Keresés':'Search','Keresés az ételek között':'Search dishes','Ki mit választott':'Who chose what','Ki vagy?':'Who are you?','Koppints egy ételre lent.':'Tap a dish below.','Koppints lent a {0} Megosztás gombra, majd „Főképernyőhöz adás”. Utána appként nyílik meg.':'Tap the {0} Share button below, then “Add to Home Screen”. It then opens like an app.','Kérés':'Wish','Kérésed (nem kötelező)':'Your wish (optional)','Költség 5 főre (Ft) – ha üresen hagyod, megbecsüljük':'Cost for 5 (HUF) – leave empty and we’ll estimate','Köszönjük, {0}!':'Thank you, {0}!','Lezárult a szavazás':'Voting is closed','Ma':'Today','Ma este':'Tonight','Meglepetés!':'Surprise!','Mi lesz a <span>vacsi?</span>':'What’s for <span>dinner?</span>','Most kihagyom':'Skip for now','Máshol alszom':'Elsewhere','Még nem választottál.':'You haven’t chosen yet.','Még nincs szavazat':'No votes yet','Még {0} 15 óráig':'{0} left until 3 pm','Mégse':'Cancel','Módosítható eddig: {0}, 15:00':'Can be changed until {0}, 3 pm','Módosítás mentése':'Save changes','Nem eszem itthon':'Not eating at home','Nem sikerült':'Didn’t work','Nem sikerült a fotót menteni':'Couldn’t save the photo','Nem sikerült betölteni a közös szavazatokat. Ellenőrizd a netet, majd nyisd meg újra az oldalt.':'Couldn’t load the shared votes. Check your internet and reopen the page.','Nem sikerült menteni':'Couldn’t save','Nem sikerült törölni':'Couldn’t delete','Nem találtam fotót. Próbáld másképp írni, vagy tölts fel sajátot az étel lapján.':'No photo found. Try other words, or upload your own on the dish page.','Nem {0} vagyok':'I’m not {0}','Nincs kapcsolat – csak ezen a telefonon mentünk':'Offline – saving on this phone only','Nyelv':'Language','Név mentése':'Save name','Próbamód: most csak ezen a telefonon mentődik.':'Test mode: saved on this phone only.','Saját fotó':'Own photo','Saját fotó cseréje':'Replace own photo','Saját ötlet':'Own idea','Szavazat: {0}':'Votes: {0}','Szavazatom visszavonása':'Withdraw my vote','Szavazhatsz itt is!':'You can vote right here!','Szia, {0}!':'Hi, {0}!','Szilveszter':'New Year','Tedd ki a főképernyőre':'Add it to your home screen','Telepítsd az appot':'Install the app','Telepítés':'Install','Törlés':'Delete','Törölt étel':'Deleted dish','Törölve':'Deleted','Utolsó érkező: {0}, {1}':'Last one home: {0}, {1}','Visszavonva':'Withdrawn','Válassz az étlapról!':'Pick from the menu!','Válassz egy ingyenes fotót – mindenki ezt fogja látni.':'Pick a free photo – everyone will see it.','Válaszd ki magad – ez a telefon ezután hozzád tartozik.':'Pick yourself – this phone will then belong to you.','becslés: {0} (átírhatod)':'estimate: {0} (you can change it)','csak magam jövök':'just me','döntetlen: az nyer, amelyikre előbb szavaztak':'tie: the one voted for first wins','eddig ez kapta a legtöbb szavazatot':'most votes so far','eldőlt, ez lesz a vacsora':'decided – this is dinner','este':'evening','fő':'people','itthon alszik':'sleeps at home','kb. {0} perc':'approx. {0} min','konyhai munka. Kötény fel!':'of kitchen work. Apron on!','később':'later','ma nem eszel itthon':'not eating at home','ma nem eszik itthon':'not eating at home','máshol alszik':'sleeps elsewhere','máshol: {0}':'elsewhere: {0}','még nem':'not yet','még nem választott':'hasn’t chosen yet','perc':'min','pl. 3000':'e.g. 3000','pl. Rakott krumpli gyorsan':'e.g. quick potato bake','pl. nekem hagyma nélkül':'e.g. no onion for me','saját ötlet':'own idea','talán kapsz vacsorát':'maybe you’ll still get dinner','{0} módra':'{0} style','{0} · 10 napra előre, étel aznap 15 óráig':'{0} · plan a week ahead, until 3 pm on the day','{0} étel':'{0} dishes','Étel neve':'Dish name','Étel törlése a listáról':'Remove dish from the list','Étlap':'Menu','Új étel':'New dish','Új étel a listára':'Add a new dish','Új ötlet':'New idea','állás':'standings','óra':'h','Fotó: {0}':'Photo: {0}','ismeretlen':'unknown'},
+de:{'Hoppá!':'Hoppla!','Ne legyél mohó!':'Sei nicht so gierig!','Addig válassz valami mást az étlapról.':'Wähle bis dahin etwas anderes.','Rendben, kivárom':'Okay, ich warte','A karácsonyi menü csak december 24–26-án választható.':'Das Weihnachtsmenü gibt es nur vom 24. bis 26. Dezember.','A szilveszteri menü csak december 31-én és január 1-jén választható.':'Das Silvestermenü gibt es nur am 31. Dezember und 1. Januar.','dec. 24–26.':'24.–26. Dez.','dec. 31. és jan. 1.':'31. Dez. & 1. Jan.','Beállítva: {0}':'Eingestellt: {0}','Tekerd be, mikor érsz haza':'Dreh ein, wann du zu Hause bist','Igen':'Ja','Nem':'Nein','+{0} fő vendég':'+{0} Gast/Gäste','+{0} vendég':'+{0} Gast/Gäste','2 × 15 perc':'2 × 15 Min.','5 főre kb. {0} Ft':'ca. {0} Ft für 5 Personen','A fotók forrása':'Bildnachweis','A neved – csak a sajátodat írhatod át':'Dein Name – du kannst nur deinen eigenen ändern','A szavazatok közösen mentődnek, mindenki ugyanazt látja.':'Die Stimmen werden gemeinsam gespeichert – alle sehen dasselbe.','A szavazás erre a napra 15:00-kor lezárult. Nézelődni lehet, szavazni már nem.':'Die Abstimmung für diesen Tag endete um 15 Uhr. Schauen ja, abstimmen nicht mehr.','A te estéd':'Dein Abend','A te választásod':'Deine Wahl','A vacsorához tőled kért segítség:':'Deine Hilfe fürs Abendessen:','Alap háttér':'Standard-Hintergrund','Az ételfotók a Wikimedia Commons szabad felhasználású képei. Köszönjük a fotósoknak!':'Die Fotos sind freie Bilder von Wikimedia Commons. Danke an die Fotografen!','Aznap 15 óráig bármikor módosíthatod. Érkezés, alvás, vendégek: „A te estéd” kártyán.':'Bis 15 Uhr am Tag änderbar. Ankunft, Übernachtung, Gäste: auf der Karte „Dein Abend“.','Benne vagyok':'Bin dabei','Bezárás':'Schließen','Beállítások':'Einstellungen','Biztosan nem {0} vagy? Csak akkor válts, ha ez nem a te telefonod.':'Bist du sicher, dass du nicht {0} bist? Wechsle nur, wenn es nicht dein Handy ist.','Bővítsd a családi étlapot.':'Erweitere die Familien-Speisekarte.','ELKÉSTÉL…':'ZU SPÄT…','10 napra előre tervezhetsz – az ételt aznap 15 óráig módosíthatod.':'Plane eine Woche voraus – änderbar bis 15 Uhr am Tag.','Egy koppintás, és ott lesz a többi app mellett.':'Ein Tipp, und sie ist bei deinen anderen Apps.','Elkészítési idő (perc)':'Zubereitungszeit (Min.)','Elmentve':'Gespeichert','Ennyien vacsorázunk':'Beim Abendessen','Erre a napra 15:00-kor lezárult a szavazás':'Abstimmung für diesen Tag um 15 Uhr beendet','Erre a napra már lezárult (15:00).':'Für diesen Tag geschlossen (15 Uhr).','Ezt kérem':'Das möchte ich','Ezt választottad, még időben.':'Das hast du rechtzeitig gewählt.','Ezzel lecseréled a korábbi választásodat: {0}.':'Das ersetzt deine bisherige Wahl: {0}.','Felkerült az étlapra':'Zur Speisekarte hinzugefügt','Felkerült az étlapra!':'Zur Speisekarte hinzugefügt!','Forrás: Wikipédia / Wikimedia Commons. A fotós nevét a kép alatt feltüntetjük.':'Quelle: Wikipedia / Wikimedia Commons. Der Fotograf wird unter dem Bild genannt.','Fotó':'Foto','Fotó elmentve – mindenki ezt látja':'Foto gespeichert – alle sehen es','Fotó feldolgozása…':'Foto wird verarbeitet…','Fotó keresése':'Foto suchen','Fotó mentése…':'Foto wird gespeichert…','Fotó törölve':'Foto gelöscht','Fotó választása':'Foto wählen','Fotók keresése…':'Fotos werden gesucht…','Ha a telefonodra is kiraknád: koppints jobb felül a ••• gombra, majd „Megnyitás böngészőben”, és ott tedd a főképernyőre.':'Für dein Handy: tippe oben rechts auf •••, dann „Im Browser öffnen“, und füge sie dort zum Home-Bildschirm hinzu.','Holnap':'Morgen','Holnap este':'Morgen Abend','Hozzáadás':'Hinzufügen','Hány főt hozol magaddal vacsira?':'Wie viele Gäste bringst du mit?','Hány órára érsz haza?':'Wann bist du zu Hause?','Háttér beállítva':'Hintergrund gesetzt','Háttérkép – csak ezen a telefonon':'Hintergrund – nur auf diesem Handy','Igen, itthon':'Ja, zu Hause','Itthon alszik: {0} fő':'Schlafen zu Hause: {0}','Itthon alszol?':'Schläfst du zu Hause?','Karácsony':'Weihnachten','Keresés':'Suchen','Keresés az ételek között':'Gerichte suchen','Ki mit választott':'Wer hat was gewählt','Ki vagy?':'Wer bist du?','Koppints egy ételre lent.':'Tippe unten auf ein Gericht.','Koppints lent a {0} Megosztás gombra, majd „Főképernyőhöz adás”. Utána appként nyílik meg.':'Tippe unten auf {0} Teilen, dann „Zum Home-Bildschirm“. Danach öffnet sie sich wie eine App.','Kérés':'Wunsch','Kérésed (nem kötelező)':'Dein Wunsch (optional)','Költség 5 főre (Ft) – ha üresen hagyod, megbecsüljük':'Kosten für 5 (Ft) – leer lassen, dann schätzen wir','Köszönjük, {0}!':'Danke, {0}!','Lezárult a szavazás':'Abstimmung beendet','Ma':'Heute','Ma este':'Heute Abend','Meglepetés!':'Überraschung!','Mi lesz a <span>vacsi?</span>':'Was gibt’s zum <span>Abendessen?</span>','Most kihagyom':'Jetzt überspringen','Máshol alszom':'Woanders','Még nem választottál.':'Du hast noch nicht gewählt.','Még nincs szavazat':'Noch keine Stimmen','Még {0} 15 óráig':'Noch {0} bis 15 Uhr','Mégse':'Abbrechen','Módosítható eddig: {0}, 15:00':'Änderbar bis {0}, 15 Uhr','Módosítás mentése':'Änderung speichern','Nem eszem itthon':'Ich esse nicht zu Hause','Nem sikerült':'Hat nicht geklappt','Nem sikerült a fotót menteni':'Foto konnte nicht gespeichert werden','Nem sikerült betölteni a közös szavazatokat. Ellenőrizd a netet, majd nyisd meg újra az oldalt.':'Die gemeinsamen Stimmen konnten nicht geladen werden. Prüfe das Internet und öffne die Seite neu.','Nem sikerült menteni':'Speichern fehlgeschlagen','Nem sikerült törölni':'Löschen fehlgeschlagen','Nem találtam fotót. Próbáld másképp írni, vagy tölts fel sajátot az étel lapján.':'Kein Foto gefunden. Versuche andere Wörter oder lade ein eigenes hoch.','Nem {0} vagyok':'Ich bin nicht {0}','Nincs kapcsolat – csak ezen a telefonon mentünk':'Offline – nur auf diesem Handy gespeichert','Nyelv':'Sprache','Név mentése':'Name speichern','Próbamód: most csak ezen a telefonon mentődik.':'Testmodus: nur auf diesem Handy gespeichert.','Saját fotó':'Eigenes Foto','Saját fotó cseréje':'Eigenes Foto ersetzen','Saját ötlet':'Eigene Idee','Szavazat: {0}':'Stimmen: {0}','Szavazatom visszavonása':'Meine Stimme zurückziehen','Szavazhatsz itt is!':'Du kannst auch hier abstimmen!','Szia, {0}!':'Hallo, {0}!','Szilveszter':'Silvester','Tedd ki a főképernyőre':'Auf den Home-Bildschirm','Telepítsd az appot':'App installieren','Telepítés':'Installieren','Törlés':'Löschen','Törölt étel':'Gelöschtes Gericht','Törölve':'Gelöscht','Utolsó érkező: {0}, {1}':'Kommt als Letzte(r): {0}, {1}','Visszavonva':'Zurückgezogen','Válassz az étlapról!':'Wähle von der Speisekarte!','Válassz egy ingyenes fotót – mindenki ezt fogja látni.':'Wähle ein freies Foto – alle werden es sehen.','Válaszd ki magad – ez a telefon ezután hozzád tartozik.':'Wähle dich aus – dieses Handy gehört dann dir.','becslés: {0} (átírhatod)':'Schätzung: {0} (änderbar)','csak magam jövök':'nur ich','döntetlen: az nyer, amelyikre előbb szavaztak':'Gleichstand: das zuerst gewählte gewinnt','eddig ez kapta a legtöbb szavazatot':'bisher die meisten Stimmen','eldőlt, ez lesz a vacsora':'entschieden – das gibt’s','este':'Abend','fő':'Pers.','itthon alszik':'schläft zu Hause','kb. {0} perc':'ca. {0} Min.','konyhai munka. Kötény fel!':'Küchenarbeit. Schürze an!','később':'später','ma nem eszel itthon':'isst nicht zu Hause','ma nem eszik itthon':'isst nicht zu Hause','máshol alszik':'schläft woanders','máshol: {0}':'woanders: {0}','még nem':'noch nicht','még nem választott':'hat noch nicht gewählt','perc':'Min.','pl. 3000':'z. B. 3000','pl. Rakott krumpli gyorsan':'z. B. schneller Kartoffelauflauf','pl. nekem hagyma nélkül':'z. B. für mich ohne Zwiebeln','saját ötlet':'eigene Idee','talán kapsz vacsorát':'vielleicht bekommst du trotzdem was','{0} módra':'nach {0}s Art','{0} · 10 napra előre, étel aznap 15 óráig':'{0} · eine Woche voraus, bis 15 Uhr am Tag','{0} étel':'{0} Gerichte','Étel neve':'Name des Gerichts','Étel törlése a listáról':'Gericht von der Liste löschen','Étlap':'Speisekarte','Új étel':'Neues Gericht','Új étel a listára':'Neues Gericht hinzufügen','Új ötlet':'Neue Idee','állás':'Stand','óra':'Std.','Fotó: {0}':'Foto: {0}','ismeretlen':'unbekannt'}
+};
+const pic = (d, cls='') => !d ? art(null, cls) : photos[d.id] && okImg(photos[d.id]) ? `<img class="ph ${cls}" src="${photos[d.id]}" alt="">` : STOCK[d.id] ? `<img class="ph ${cls}" src="${esc(WM+STOCK[d.id][0])}" alt="" loading="lazy">` : art(d.a, cls);
+const credit = id => { const c=photos[id]&&pcred[id]&&pcred[id].split('|'); const x=c&&c.length>=3?[0,encodeURIComponent(c[2]),c[1],c[0]]:!photos[id]&&STOCK[id]; return x ? `${t('Fotó: {0}',esc(x[3]||t('ismeretlen')))} · ${esc(x[2])} · <a href="${esc(WP+x[1])}" target="_blank" rel="noopener">Wikimedia Commons</a>` : '' };
+const art = (a, cls='') => `<svg viewBox="0 0 100 100" class="art ${cls}" aria-hidden="true">${P}${a||cloche}</svg>`;
+const ls = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v) }catch{ return d } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} } };
+let tt; const say = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200) };
+
+/* ---------- nyelv ---------- */
+const LOC = {hu:'hu-HU',en:'en-GB',de:'de-DE'};
+let lang = ls.get('vacsi.lang','hu'); if(!LOC[lang]) lang='hu';
+const t = (s,...a) => String((lang!=='hu'&&TR[lang][s])||s).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const dn = d => !d ? '' : lang!=='hu'&&DN[d.id] ? DN[d.id][lang==='en'?0:1] : d.n;
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- state ---------- */
+const DAYS = 10;
+let db = null, mode = 'wait', loaded = false;
+let names = DEF_NAMES.slice(), votes = {}, custom = [], photos = {}, pcred = {};
+/* új kiadáskor mindenki újra kiválasztja magát (2026-12-17) */
+if(ls.get('vacsi.idv',0)!==2){ try{ localStorage.removeItem('vacsi.me') }catch{} ls.set('vacsi.idv',2) }
+let me = ls.get('vacsi.me', null), day = 0, q = '';
+const L = ls.get('vacsi.local', {votes:{},dishes:{},names:null}); L.photos=L.photos||{}; L.pcred=L.pcred||{};
+const saveL = () => ls.set('vacsi.local', L);
+const allDishes = () => DISHES.concat(FEST, custom);
+const dishById = id => allDishes().find(d => d.id === id);
+const vid = (key,m) => key+'_'+m;
+/* az ünnepi ételek már most látszanak, és a saját napjuk végéig maradnak */
+const FEST_ON = { xmas: md => md>='12-01'&&md<='12-26', nye: md => md>='12-01'||md==='01-01' };
+const shown = (d,key) => !d.fest || FEST_ON[d.fest](key.slice(5));
+/* ünnepi ételt csak a saját napjain lehet választani: karácsony dec. 24–26., szilveszter dec. 31. és jan. 1. */
+const FEST_OK = { xmas: md => md>='12-24'&&md<='12-26', nye: md => md==='12-31'||md==='01-01' };
+const festDays = d => d.fest==='xmas'?t('dec. 24–26.'):t('dec. 31. és jan. 1.');
+const festOk = (d,key) => !d.fest || FEST_OK[d.fest](key.slice(5));
+const wd = i => cap(plus(i).toLocaleDateString(LOC[lang],{weekday:'long'}));
+const short = i => plus(i).toLocaleDateString(LOC[lang],{month:'short',day:'numeric'});
+const dayName = i => i===0?t('Ma este'):i===1?t('Holnap este'):wd(i)+' '+t('este');
+const homeT = h => h==='22+'?t('később'):h;
+/* egy családtag egy napi bejegyzése, minden mezővel */
+const base = (key,prev) => ({date:key,m:me,dish:'',delta:0,wish:'',ts:Date.now(),surprised:false,home:'',sleep:0,...(prev||{})});
+
+/* ---------- data layer ---------- */
+const store = {
+  async vote(key,m,data){ votes[vid(key,m)]=data; if(db) await db.doc('votes/'+vid(key,m)).set(data); else { L.votes[vid(key,m)]=data; saveL(); fromLocal() } },
+  async unvote(key,m){ delete votes[vid(key,m)]; if(db) await db.doc('votes/'+vid(key,m)).delete(); else { delete L.votes[vid(key,m)]; saveL(); fromLocal() } },
+  async addDish(d){ if(db) await db.doc('dishes/'+d.id).set(d); else { L.dishes[d.id]=d; saveL(); fromLocal() } },
+  async delDish(id){ if(db) await db.doc('dishes/'+id).delete(); else { delete L.dishes[id]; saveL(); fromLocal() } },
+  async photo(id,img,cred){ if(db) await (img?db.doc('photos/'+id).set(cred?{img,by:me,ts:Date.now(),cred:cred.slice(0,400)}:{img,by:me,ts:Date.now()}):db.doc('photos/'+id).delete()); else { if(img){ L.photos[id]=img; if(cred) L.pcred[id]=cred; else delete L.pcred[id] } else { delete L.photos[id]; delete L.pcred[id] } saveL(); fromLocal() } },
+  async names(arr){ if(db) await db.doc('config/family').set({names:arr}); else { L.names=arr; saveL(); fromLocal() } }
+};
+function fromLocal(){
+  const k0=dayKey(0); votes={}; for(const [k,v] of Object.entries(L.votes)) if(v.date>=k0) votes[k]=v;
+  custom=Object.values(L.dishes).filter(d=>d&&d.n).map(d=>({id:String(d.id),n:String(d.n),t:+d.t||0,c:+d.c||0,custom:1}));
+  photos={...L.photos}; pcred={...L.pcred};
+  if(Array.isArray(L.names)) names=DEF_NAMES.map((d,i)=>String(L.names[i]||d));
+  loaded=true; render();
+}
+let unsubV=null, subDay=null, timer=null;
+function subVotes(){
+  const k0=dayKey(0); if(subDay===k0) return; subDay=k0;
+  if(unsubV) try{unsubV()}catch{}
+  unsubV=db.collection('votes').where('date','>=',k0).onSnapshot(s=>{
+    clearTimeout(timer); votes={};
+    s.docs.forEach(d=>{ const v=d.data(); if(v&&typeof v.date==='string') votes[vid(v.date,v.m)]=v });
+    loaded=true; render();
+  }, err);
+}
+function err(e){ clearTimeout(timer); console.error(e); if(!loaded){ $('status').innerHTML=`<p class="k">${t('Nem sikerült betölteni a közös szavazatokat. Ellenőrizd a netet, majd nyisd meg újra az oldalt.')}</p>` } }
+function startDb(){
+  mode='db'; timer=setTimeout(()=>err('timeout'),10000);
+  subVotes();
+  db.collection('dishes').onSnapshot(s=>{ custom=s.docs.map(d=>d.data()).filter(d=>d&&d.n&&d.id).map(d=>({id:String(d.id),n:String(d.n),t:+d.t||0,c:+d.c||0,custom:1,by:d.by})); render() }, console.error);
+  db.collection('photos').onSnapshot(s=>{ const o={}; const c={}; s.docs.forEach(d=>{ const v=d.data(); if(v&&okImg(v.img)){ o[d.id]=v.img; if(typeof v.cred==='string') c[d.id]=v.cred } }); photos=o; pcred=c; render() }, console.error);
+  db.doc('config/family').onSnapshot(s=>{ const a=s.exists&&s.data().names; if(Array.isArray(a)) names=DEF_NAMES.map((d,i)=>String(a[i]||d)); render() }, console.error);
+}
+
+/* ---------- render ---------- */
+function tally(key){
+  const vs=[...Array(N).keys()].map(m=>votes[vid(key,m)]).filter(Boolean);
+  const c={}; vs.forEach(v=>{ if(v.dish){ c[v.dish]=c[v.dish]||{n:0,first:Infinity}; c[v.dish].n++; c[v.dish].first=Math.min(c[v.dish].first,v.ts||0) } });
+  const rank=Object.entries(c).sort((a,b)=>b[1].n-a[1].n||a[1].first-b[1].first);
+  /* létszám: aki választott vacsorát (és nem jelezte, hogy nem eszik itthon), plusz az általa hozott vendégek */
+  const head=vs.reduce((s,v)=>{ const dl=Math.max(-1,Math.min(9,+v.delta||0)); return s+(v.dish&&dl>=0?1+dl:0) },0);
+  return {vs,c,rank,head};
+}
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.querySelector('h1').innerHTML=t('Mi lesz a <span>vacsi?</span>');
+  $('q').placeholder=t('Keresés az ételek között');
+  $('menuH').textContent=t('Étlap');
+  $('footT').textContent=t('10 napra előre tervezhetsz – az ételt aznap 15 óráig módosíthatod.');
+  $('credBtn').textContent=t('A fotók forrása');
+  $('gK').textContent=t('Meglepetés!'); $('gP1').textContent=t('A vacsorához tőled kért segítség:');
+  $('gBig').textContent=t('2 × 15 perc'); $('gP2').textContent=t('konyhai munka. Kötény fel!'); $('gOk').textContent=t('Benne vagyok'); $('grK').textContent=t('Hoppá!'); $('grH').textContent=t('Ne legyél mohó!'); $('grP2').textContent=t('Addig válassz valami mást az étlapról.'); $('grOk').textContent=t('Rendben, kivárom');
+  $('meBtn').setAttribute('aria-label',t('Beállítások')); $('setBtn').setAttribute('aria-label',t('Beállítások'));
+}
+function renderHeader(){
+  $('today').textContent=t('{0} · 10 napra előre, étel aznap 15 óráig',cap(fmt(plus(0))));
+  const k=dayKey(day), clock=$('clock');
+  if(lockedFor(k)){ clock.classList.add('off'); $('clockT').textContent=t('Erre a napra 15:00-kor lezárult a szavazás') }
+  else if(day===0){ const [y,m,d]=k.split('-').map(Number); const ms=new Date(y,m-1,d,15).getTime()-Date.now(); const h=Math.floor(ms/36e5), mi=Math.ceil(ms%36e5/6e4);
+    clock.classList.remove('off'); $('clockT').textContent=t('Még {0} 15 óráig',(h?h+' '+t('óra')+' ':'')+mi+' '+t('perc')) }
+  else { clock.classList.remove('off'); $('clockT').textContent=t('Módosítható eddig: {0}, 15:00',short(day)) }
+  $('meName').textContent=me==null?t('Ki vagy?'):names[me]; $('meAv').textContent=me==null?'?':names[me].charAt(0).toUpperCase();
+  const tb=$('tabs'), sl=tb.scrollLeft;
+  tb.innerHTML=[...Array(DAYS).keys()].map(i=>{ const v=me!=null&&votes[vid(dayKey(i),me)];
+    return `<button class="tab" role="tab" data-day="${i}" aria-selected="${i===day}">${i===0?t('Ma'):i===1?t('Holnap'):esc(wd(i))}<small>${esc(short(i))}${v&&v.dish?' <i class="ok">✓</i>':''}</small></button>` }).join('');
+  tb.scrollLeft=sl;
+}
+/* „A te estéd”: tekerős időválasztó, ki/be kapcsoló, vendégszámláló – ezek bármikor módosíthatók */
+const HRS=[...Array(24).keys()].map(h=>String(h).padStart(2,'0')), MINS=['00','05','10','15','20','25','30','35','40','45','50','55'];
+let wheelBusy=false, wheelT=null;
+function evCard(v){
+  v=v||{}; const dl=+v.delta||0, out=dl<0, g=Math.max(0,dl), sl=+v.sleep||0;
+  return `<div class="ev"><p class="evh">✨ ${t('A te estéd')} · ${esc(dayName(day))}</p>
+  <div class="q"><span class="qe">🕖</span><div class="qb"><b>${t('Hány órára érsz haza?')}</b>
+    <div class="wheel"><div class="wcol" data-w="h">${HRS.map(x=>`<div>${x}</div>`).join('')}</div><span class="wc">:</span><div class="wcol" data-w="m">${MINS.map(x=>`<div>${x}</div>`).join('')}</div></div>
+    <p class="wnote">${v.home?'✓ '+t('Beállítva: {0}',homeT(v.home)):t('Tekerd be, mikor érsz haza')}</p></div></div>
+  <div class="q qs"><span class="qe">🛏️</span><div class="qb"><b>${t('Itthon alszol?')}</b><span class="swl">${sl===1?t('Igen')+' 🏠':sl===2?t('Nem')+' 🌙':''}</span></div><button class="sw" role="switch" data-sleep aria-checked="${sl===1}" aria-label="${t('Itthon alszol?')}"><i></i></button></div>
+  <div class="q"><span class="qe">🍽️</span><div class="qb"><b>${t('Hány főt hozol magaddal vacsira?')}</b><div class="stepr"><button data-g="-1" aria-label="−"${out||g<=0?' disabled':''}>−</button><output>${out?'–':g}</output><button data-g="1" aria-label="+"${out||g>=9?' disabled':''}>+</button><span class="gl">${out?t('ma nem eszel itthon'):g?'🎉 '+t('+{0} vendég',g):t('csak magam jövök')}</span></div><div class="pills"><button data-out aria-pressed="${out}">🙈 ${t('Nem eszem itthon')}</button></div></div></div></div>`;
+}
+function bindWheel(v){
+  const [hh,mm]=(v&&/^\d\d:\d\d$/.test(v.home)?v.home:'18:00').split(':');
+  const cols={h:[HRS,HRS.indexOf(hh)],m:[MINS,Math.max(0,MINS.indexOf(String(Math.round(+mm/5)*5%60).padStart(2,'0')))]};
+  $('status').querySelectorAll('.wcol').forEach(c=>{
+    const [arr,i]=cols[c.dataset.w]; c.scrollTop=i*40;
+    let touched=false; ['pointerdown','touchstart','wheel'].forEach(ev=>c.addEventListener(ev,()=>{ touched=true },{passive:true}));
+    const busy=()=>{ if(!touched) return; wheelBusy=true; clearTimeout(wheelT); wheelT=setTimeout(done,450) };
+    const done=()=>{ const w=$('status').querySelectorAll('.wcol'); const h=HRS[Math.round(w[0].scrollTop/40)]||hh, m=MINS[Math.round(w[1].scrollTop/40)]||'00';
+      wheelBusy=false; const val=h+':'+m; if(val!==(votes[vid(dayKey(day),me)]||{}).home) setEv({dataset:{home:val}}) };
+    c.addEventListener('scroll',busy,{passive:true});
+    c.querySelectorAll('div').forEach((el,k)=>el.onclick=()=>c.scrollTo({top:k*40,behavior:'smooth'}));
+  });
+}
+function renderStatus(){
+  if(!loaded||wheelBusy) return;
+  const key=dayKey(day), T=tally(key), lock=lockedFor(key);
+  const top=T.rank[0], d=top&&dishById(top[0]);
+  const tie=T.rank.length>1&&T.rank[1][1].n===top[1].n;
+  const max=top?top[1].n:1;
+  const mine=me!=null&&votes[vid(key,me)];
+  const md=mine&&mine.dish&&dishById(mine.dish);
+  const who=id=>names.filter((n,i)=>{ const v=votes[vid(key,i)]; return v&&v.dish===id });
+  let h=`<div class="lead">${pic(d)}<div><p class="k">${esc(dayName(day))} · ${lock?t('eldőlt, ez lesz a vacsora'):top?t('eddig ez kapta a legtöbb szavazatot'):t('állás')}</p><h2>${d?esc(dn(d)):t('Még nincs szavazat')}</h2>
+    ${top?(tie?`<p class="k">${t('döntetlen: az nyer, amelyikre előbb szavaztak')}</p>`:''):`<p class="k">${t('Válassz az étlapról!')}</p>`}</div></div>`;
+  if(T.rank.length) h+='<ul class="bars">'+T.rank.slice(0,5).map(([id,o])=>{ const x=dishById(id); return `<li><span>${esc(x?dn(x):t('Törölt étel'))}</span><div class="br"><span class="bt"><i style="width:${o.n/max*100}%"></i></span><small>${esc(who(id).join(', '))} · ${o.n}</small></div></li>` }).join('')+'</ul>';
+  const last=T.vs.filter(v=>v.home&&(+v.delta||0)>=0).sort((a,b)=>a.home<b.home?1:-1)[0];
+  const sY=T.vs.filter(v=>+v.sleep===1).length, sN=T.vs.filter(v=>+v.sleep===2).length;
+  const info=[last?'🕖 '+t('Utolsó érkező: {0}, {1}',esc(names[last.m]||''),homeT(last.home)):'', sY||sN?'🛏️ '+t('Itthon alszik: {0} fő',sY)+(sN?' · '+t('máshol: {0}',sN):''):''].filter(Boolean).join('<br>');
+  h+=`<div class="head"><span class="k">${t('Ennyien vacsorázunk')}</span><strong>${T.head} ${t('fő')}</strong></div>${info?`<p class="k evs">${info}</p>`:''}<div class="row">`+
+    names.map((n,i)=>{ const v=votes[vid(key,i)]; const dl=v?+v.delta||0:0; return `<span class="chip${v&&v.dish?'':' no'}"><span class="av">${esc(n.charAt(0).toUpperCase())}</span>${esc(n)}${dl?` <em>${dl>0?'+'+dl:'−1'}</em>`:''}${v&&v.dish?'':' · '+t('még nem')}</span>` }).join('')+'</div>';
+  const ws=T.vs.filter(v=>v.wish);
+  if(ws.length) h+=`<ul class="wishes">${ws.map(v=>`<li><b>${esc(names[v.m]||'')}:</b> ${esc(v.wish)}</li>`).join('')}</ul>`;
+  if(md) h+=`<div class="mine">${pic(md)}<div><span class="k">${t('A te választásod')}</span><b>${esc(dn(md))}</b></div></div>`;
+  else if(me!=null&&lock) h+=`<div class="late"><b>${t('ELKÉSTÉL…')}</b><span>${t('talán kapsz vacsorát')}</span></div>`;
+  if(me!=null) h+=evCard(mine);
+  $('status').innerHTML=h;
+  $('status').querySelectorAll('[data-sleep],[data-g],[data-out]').forEach(b=>b.onclick=()=>setEv(b));
+  if(me!=null) bindWheel(mine);
+}
+async function setEv(b){
+  const key=dayKey(day); if(me==null) return whoSheet();
+  const v=base(key,votes[vid(key,me)]), ds=b.dataset;
+  if(ds.home!=null) v.home=ds.home;
+  else if(ds.sleep!=null) v.sleep=+v.sleep===1?2:1;
+  else if(ds.g!=null) v.delta=Math.min(9,Math.max(0,(+v.delta||0)+(+ds.g)));
+  else v.delta=(+v.delta||0)<0?0:-1;
+  const p=store.vote(key,me,v); renderStatus();
+  try{ await p; say(t('Elmentve')) }catch(e){ console.error(e); say(t('Nem sikerült menteni')) }
+}
+function renderGrid(){
+  const key=dayKey(day), T=tally(key), mine=me!=null&&votes[vid(key,me)];
+  const vis=allDishes().filter(d=>shown(d,key)).sort((a,b)=>(b.fest?1:0)-(a.fest?1:0));
+  const list=vis.filter(d=>!q||dn(d).toLowerCase().includes(q)||d.n.toLowerCase().includes(q));
+  $('cnt').textContent=t('{0} étel',vis.length);
+  $('grid').innerHTML=list.map(d=>{ const n=T.c[d.id]?T.c[d.id].n:0;
+    const tag=d.fest?`<span class="tag fest">${d.fest==='xmas'?'🎄 '+t('Karácsony'):'🥂 '+t('Szilveszter')} · ${festDays(d)}</span>`:d.tag?`<span class="tag">${esc(t('{0} módra',d.tag))}</span>`:d.neu?`<span class="tag">${t('Új ötlet')}</span>`:'';
+    return `<button class="dish${mine&&mine.dish===d.id?' sel':''}" data-id="${esc(d.id)}">${tag}${n?`<span class="n">${n}</span>`:''}${pic(d)}<b>${esc(dn(d))}</b><small>${d.t?t('kb. {0} perc',d.t):t('Saját ötlet')}</small>${costOf(d)?`<small class="cost">${ft(costOf(d))}</small>`:''}${n?`<span class="vs">${names.map((nm,i)=>{ const v=votes[vid(key,i)]; return v&&v.dish===d.id?`<i>${esc(nm)}</i>`:'' }).join('')}</span>`:''}</button>` }).join('')
+    +(q?'':`<button class="dish add" id="addBtn"><span>+</span>${t('Új étel a listára')}</button>`);
+}
+function render(){ renderHeader(); renderStatus(); renderGrid() }
+
+/* ---------- sheets ---------- */
+const veil=$('veil'), sheet=$('sheet');
+function open(html){ const was=veil.classList.contains('on'); sheet.innerHTML=`<div class="shd"><div class="grab"></div><button class="shx" id="shx" aria-label="${t('Bezárás')}">×</button></div>`+html; if(!was) sheet.scrollTop=0; sheet.style.transform=''; veil.classList.add('on'); $('shx').onclick=close }
+function close(){ veil.classList.remove('on'); sheet.style.transform='' }
+/* lehúzással is bezárható: a fogantyúnál bárhol, a tartalomnál ha a lap tetején vagyunk */
+{ let y0=null, dy=0, fromHead=false;
+  sheet.addEventListener('touchstart',e=>{ fromHead=!!e.target.closest('.shd'); if(!fromHead&&sheet.scrollTop>0) return; if(e.target.closest('input,textarea')) return; y0=e.touches[0].clientY; dy=0 },{passive:true});
+  sheet.addEventListener('touchmove',e=>{ if(y0==null) return; dy=e.touches[0].clientY-y0; if(dy<=0){ sheet.style.transform=''; if(!fromHead){ y0=null } return } if(!fromHead&&sheet.scrollTop>0){ y0=null; return } sheet.classList.add('drag'); sheet.style.transform=`translateY(${dy}px)`; if(e.cancelable) e.preventDefault() },{passive:false});
+  sheet.addEventListener('touchend',()=>{ if(y0==null) return; sheet.classList.remove('drag'); if(dy>90) close(); else sheet.style.transform=''; y0=null });
+}
+veil.addEventListener('click',e=>{ if(e.target===veil) close() });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ close(); $('gift').classList.remove('on'); $('greedy').classList.remove('on') } });
+
+const langRow = () => `<div class="seg lang">${[['hu','Magyar'],['en','English'],['de','Deutsch']].map(([c,l])=>`<button data-lang="${c}" aria-pressed="${lang===c}"><b>${c.toUpperCase()}</b>${l}</button>`).join('')}</div>`;
+const bindLang = again => sheet.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; ls.set('vacsi.lang',lang); applyStatic(); render(); again() });
+/* Ki vagy? – csak egyszer kell kiválasztani, utána a telefon az illetőé */
+function whoSheet(){
+  if(me!=null) return setSheet();
+  open(`<h2>${t('Ki vagy?')}</h2><p class="k">${t('Válaszd ki magad – ez a telefon ezután hozzád tartozik.')}</p><div class="who">${names.map((n,i)=>`<button data-me="${i}"><span class="av">${esc(n.charAt(0).toUpperCase())}</span>${esc(n)}</button>`).join('')}</div><span class="lbl">${t('Nyelv')}</span>${langRow()}`);
+  bindLang(whoSheet);
+  sheet.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{ me=+b.dataset.me; ls.set('vacsi.me',me); close(); render(); say(t('Szia, {0}!',names[me])) });
+}
+function dishSheet(id){
+  if(me==null) return whoSheet();
+  const d=dishById(id); if(!d) return;
+  const key=dayKey(day), lock=lockedFor(key), prev=votes[vid(key,me)];
+  open(`${pic(d,'hero')}${credit(id)?`<p class="cred">${credit(id)}</p>`:''}<div class="phrow"><button id="phFind">${t('Fotó keresése')}</button><label>${photos[id]&&!pcred[id]?t('Saját fotó cseréje'):t('Saját fotó')}<input type="file" id="phIn" accept="image/*"></label>${photos[id]?`<button id="phDel">${t('Törlés')}</button>`:''}</div><h2 style="margin-top:14px">${esc(dn(d))}</h2><p class="k">${esc(dayName(day))} · ${d.t?t('kb. {0} perc',d.t):t('saját ötlet')}${costOf(d)?' · '+ft(costOf(d)):''}</p>
+    ${lock?`<div class="late"><b>${t('ELKÉSTÉL…')}</b><span>${t('talán kapsz vacsorát')}</span><small>${t('A szavazás erre a napra 15:00-kor lezárult. Nézelődni lehet, szavazni már nem.')}</small></div>${prev&&prev.dish===id?`<p class="note">${t('Ezt választottad, még időben.')}</p>`:''}<button class="ghost" id="lateOk">${t('Bezárás')}</button>`:`
+    <label class="lbl" for="wish">${t('Kérésed (nem kötelező)')}</label>
+    <input class="field" id="wish" maxlength="80" placeholder="${esc(t('pl. nekem hagyma nélkül'))}" value="${esc(prev&&prev.wish||'')}">
+    <button class="go" id="save">${prev&&prev.dish===id?t('Módosítás mentése'):t('Ezt kérem')}</button>
+    ${prev&&prev.dish?`<button class="ghost" id="clr">${t('Szavazatom visszavonása')}</button>`:''}
+    ${d.custom?`<button class="ghost red" id="del">${t('Étel törlése a listáról')}</button>`:''}
+    <p class="note">${prev&&prev.dish&&prev.dish!==id?t('Ezzel lecseréled a korábbi választásodat: {0}.',esc(dn(dishById(prev.dish))||'?')):t('Aznap 15 óráig bármikor módosíthatod. Érkezés, alvás, vendégek: „A te estéd” kártyán.')}</p>`}`);
+  if(!lock){
+    $('save').onclick=async()=>{
+      if(lockedFor(key)) return say(t('Lezárult a szavazás'));
+      if(!festOk(d,key)){ close(); return showGreedy(d) }
+      hoho();
+      const btn=$('save'); btn.disabled=true;
+      const surprise=!(prev&&prev.surprised);
+      const data={...base(key,prev),dish:id,wish:$('wish').value.trim().slice(0,80),ts:Date.now(),surprised:true};
+      try{ await store.vote(key,me,data); close(); render(); if(surprise) showGift(); else say(t('Elmentve')) }
+      catch(e){ console.error(e); btn.disabled=false; say(t('Nem sikerült menteni')) }
+    };
+    if($('clr')) $('clr').onclick=async()=>{ const v={...base(key,prev),dish:'',wish:''};
+      try{ if(!v.home&&!+v.sleep&&!+v.delta) await store.unvote(key,me); else await store.vote(key,me,v); close(); render(); say(t('Visszavonva')) }catch(e){ say(t('Nem sikerült')) } };
+  }
+  if($('lateOk')) $('lateOk').onclick=close;
+  if($('del')) $('del').onclick=async()=>{ try{ await store.delDish(id); close(); say(t('Törölve')) }catch(e){ say(t('Nem sikerült törölni')) } };
+  $('phIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; say(t('Fotó feldolgozása…'));
+    try{ const img=await shrink(f); await store.photo(id,img); close(); say(t('Fotó elmentve – mindenki ezt látja')) }catch(er){ console.error(er); say(t('Nem sikerült a fotót menteni')) } };
+  $('phFind').onclick=()=>pickPhoto(d,false);
+  if($('phDel')) $('phDel').onclick=async()=>{ try{ await store.photo(id,null); close(); say(t('Fotó törölve')) }catch(e){ say(t('Nem sikerült')) } };
+}
+const loadImg = file => new Promise((ok,no)=>{ const url=URL.createObjectURL(file), i=new Image(); i.onload=()=>{ URL.revokeObjectURL(url); ok(i) }; i.onerror=e=>{ URL.revokeObjectURL(url); no(e) }; i.src=url });
+async function shrink(file){
+  const im=await loadImg(file);
+  const s=Math.min(im.naturalWidth,im.naturalHeight), S=520, c=document.createElement('canvas'); c.width=c.height=S;
+  c.getContext('2d').drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,S,S);
+  let q=.8, out=c.toDataURL('image/jpeg',q); while(out.length>200000&&q>.4){ q-=.1; out=c.toDataURL('image/jpeg',q) } return out;
+}
+/* saját háttérkép: csak ezen a telefonon tároljuk */
+async function shrinkBg(file){
+  const im=await loadImg(file), k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*k); c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  let q=.75, out=c.toDataURL('image/jpeg',q); while(out.length>900000&&q>.35){ q-=.1; out=c.toDataURL('image/jpeg',q) } return out;
+}
+function applyBg(){
+  let u=null; try{ u=localStorage.getItem('vacsi.bg') }catch{}
+  const ok=u&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+  $('bgi').style.backgroundImage=ok?`linear-gradient(rgba(11,33,27,.5),rgba(11,33,27,.82)),url("${u}")`:'';
+  document.body.classList.toggle('hasbg',!!ok);
+}
+function addSheet(){
+  open(`<h2>${t('Új étel')}</h2><p class="k">${t('Bővítsd a családi étlapot.')}</p>
+    <label class="lbl" for="nn">${t('Étel neve')}</label><input class="field" id="nn" maxlength="60" placeholder="${esc(t('pl. Rakott krumpli gyorsan'))}">
+    <label class="lbl" for="nt">${t('Elkészítési idő (perc)')}</label><input class="field" id="nt" type="number" inputmode="numeric" min="5" max="180" placeholder="30">
+    <label class="lbl" for="nc">${t('Költség 5 főre (Ft) – ha üresen hagyod, megbecsüljük')}</label><input class="field" id="nc" type="number" inputmode="numeric" min="0" max="100000" step="500" placeholder="${esc(t('pl. 3000'))}">
+    <button class="go" id="addGo">${t('Hozzáadás')}</button>`);
+  setTimeout(()=>$('nn').focus(),250);
+  $('nn').oninput=()=>{ const n=$('nn').value.trim(); $('nc').placeholder=n?t('becslés: {0} (átírhatod)',estCost(n)):t('pl. 3000') };
+  $('addGo').onclick=async()=>{
+    const n=$('nn').value.trim(); if(!n) return $('nn').focus();
+    const d={id:'c'+Date.now().toString(36),n:n.slice(0,60),t:Math.min(180,Math.max(0,parseInt($('nt').value)||0)),c:Math.min(100000,Math.max(0,parseInt($('nc').value)||0)),by:me};
+    try{ await store.addDish(d); say(t('Felkerült az étlapra')); pickPhoto(d,true) }catch(e){ say(t('Nem sikerült')) }
+  };
+}
+/* ---------- fotókeresés (magyar Wikipédia + Wikimedia Commons, ingyenes képek) ---------- */
+const API = (host, params) => fetch(`https://${host}/w/api.php?`+new URLSearchParams({format:'json',origin:'*',...params})).then(r=>r.json());
+const strip = h => { const t=document.createElement('div'); t.innerHTML=String(h||''); return t.textContent.replace(/\s+/g,' ').trim().slice(0,120) };
+async function findPhotos(q){
+  const [wiki, com] = await Promise.all([
+    API('hu.wikipedia.org',{action:'query',generator:'search',gsrsearch:q,gsrlimit:'6',prop:'pageimages',piprop:'name'}).catch(()=>({})),
+    API('commons.wikimedia.org',{action:'query',list:'search',srsearch:q+' filetype:bitmap',srnamespace:'6',srlimit:'14'}).catch(()=>({}))
+  ]);
+  const wp = Object.values((wiki.query||{}).pages||{}).sort((a,b)=>a.index-b.index).map(p=>p.pageimage).filter(Boolean).map(n=>'File:'+n);
+  const cs = ((com.query||{}).search||[]).map(x=>x.title);
+  const titles = [...new Set([...wp, ...cs])].slice(0,20);
+  if(!titles.length) return [];
+  const info = await API('commons.wikimedia.org',{action:'query',titles:titles.join('|'),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'400',iiextmetadatafilter:'Artist|LicenseShortName'});
+  const byT = {}; Object.values((info.query||{}).pages||{}).forEach(p=>{ const ii=p.imageinfo&&p.imageinfo[0]; if(ii&&/jpeg|png|webp/.test(ii.mime)&&ii.thumburl) byT[p.title]=ii });
+  const norm = t => (info.query.normalized||[]).find(n=>n.from===t)?.to || t;
+  return titles.map(t=>[norm(t), byT[norm(t)]]).filter(([,ii])=>ii).slice(0,9).map(([t,ii])=>{ const m=ii.extmetadata||{};
+    return { thumb:ii.thumburl, file:t.replace(/^File:/,'').replace(/ /g,'_'), author:strip(m.Artist&&m.Artist.value)||'ismeretlen', lic:strip(m.LicenseShortName&&m.LicenseShortName.value)||'lásd a forrást' } });
+}
+async function pickPhoto(d, isNew){
+  let q = d.n;
+  const draw = (body) => { open(`<h2>${t('Fotó')}: ${esc(dn(d))}</h2><p class="k">${isNew?t('Felkerült az étlapra!')+' ':''}${t('Válassz egy ingyenes fotót – mindenki ezt fogja látni.')}</p>
+    <div class="fsrch"><input class="field" id="fq" maxlength="60" value="${esc(q)}" aria-label="${t('Keresés')}"><button id="fGo">${t('Keresés')}</button></div>${body}
+    <button class="ghost" id="fSkip">${isNew?t('Most kihagyom'):t('Mégse')}</button>`);
+    $('fGo').onclick=()=>{ q=$('fq').value.trim()||d.n; run() };
+    $('fq').onkeydown=e=>{ if(e.key==='Enter') $('fGo').click() };
+    $('fSkip').onclick=close };
+  const run = async () => {
+    draw(`<p class="note">${t('Fotók keresése…')}</p>`);
+    let res=[]; try{ res=await findPhotos(q) }catch(e){ console.error(e) }
+    if(!res.length) return draw(`<p class="note">${t('Nem találtam fotót. Próbáld másképp írni, vagy tölts fel sajátot az étel lapján.')}</p>`);
+    draw(`<div class="fgrid">${res.map((r,i)=>`<button data-f="${i}" aria-label="${i+1}."><img src="${esc(r.thumb)}" alt="" loading="lazy"></button>`).join('')}</div><p class="note">${t('Forrás: Wikipédia / Wikimedia Commons. A fotós nevét a kép alatt feltüntetjük.')}</p>`);
+    sheet.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{ const r=res[+b.dataset.f]; say(t('Fotó mentése…'));
+      try{ const blob=await (await fetch(r.thumb)).blob(); const img=await shrink(blob); await store.photo(d.id,img,[r.author,r.lic,r.file].map(x=>String(x).replace(/\|/g,'/')).join('|')); close(); say(t('Fotó elmentve – mindenki ezt látja')) }
+      catch(e){ console.error(e); say(t('Nem sikerült a fotót menteni')) } });
+  };
+  run();
+}
+function credSheet(){
+  open(`<h2>${t('A fotók forrása')}</h2><p class="k" style="text-align:center">${t('Az ételfotók a Wikimedia Commons szabad felhasználású képei. Köszönjük a fotósoknak!')}</p><ul class="credlist">${allDishes().filter(d=>credit(d.id)).map(d=>`<li><b>${esc(dn(d))}</b><br>${credit(d.id)}</li>`).join('')}</ul>`);
+}
+$('credBtn').onclick=()=>credSheet();
+/* Beállítások: nyelv, saját név (csak a sajátod), saját háttérkép */
+function setSheet(){
+  if(me==null) return whoSheet();
+  let hasBg=false; try{ hasBg=!!localStorage.getItem('vacsi.bg') }catch{}
+  open(`<h2>${t('Beállítások')}</h2>
+    <span class="lbl">${t('Nyelv')}</span>${langRow()}
+    <label class="lbl" for="myName">${t('A neved – csak a sajátodat írhatod át')}</label><input class="field" id="myName" maxlength="20" value="${esc(names[me])}">
+    <button class="go" id="nGo" style="margin-top:10px">${t('Név mentése')}</button>
+    <span class="lbl">${t('Háttérkép – csak ezen a telefonon')}</span><div class="phrow" style="justify-content:flex-start;margin:0"><label>${t('Fotó választása')}<input type="file" id="bgIn" accept="image/*"></label>${hasBg?`<button id="bgDel">${t('Alap háttér')}</button>`:''}</div>
+    <button class="ghost" id="nWho" style="margin-top:18px">${t('Nem {0} vagyok',esc(names[me]))}</button>
+    <p class="note">${mode==='db'?t('A szavazatok közösen mentődnek, mindenki ugyanazt látja.'):t('Próbamód: most csak ezen a telefonon mentődik.')}</p>`);
+  bindLang(setSheet);
+  $('nGo').onclick=async()=>{ const a=names.slice(); a[me]=($('myName').value.trim()||DEF_NAMES[me]).slice(0,20); try{ await store.names(a); names=a; close(); render(); say(t('Elmentve')) }catch(e){ say(t('Nem sikerült')) } };
+  $('bgIn').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; say(t('Fotó feldolgozása…'));
+    try{ const img=await shrinkBg(f); localStorage.setItem('vacsi.bg',img); applyBg(); close(); say(t('Háttér beállítva')) }catch(er){ console.error(er); say(t('Nem sikerült a fotót menteni')) } };
+  if($('bgDel')) $('bgDel').onclick=()=>{ try{ localStorage.removeItem('vacsi.bg') }catch{} applyBg(); close() };
+  $('nWho').onclick=()=>{ if(!confirm(t('Biztosan nem {0} vagy? Csak akkor válts, ha ez nem a te telefonod.',names[me]))) return; me=null; try{ localStorage.removeItem('vacsi.me') }catch{} render(); whoSheet() };
+}
+function showGreedy(d){ $('grP').textContent=t(d.fest==='xmas'?'A karácsonyi menü csak december 24–26-án választható.':'A szilveszteri menü csak december 31-én és január 1-jén választható.');
+  $('grBig').textContent=(d.fest==='xmas'?'🎄 ':'🥂 ')+festDays(d); $('greedy').classList.add('on'); setTimeout(()=>$('grOk').focus(),300) }
+$('grOk').onclick=()=>$('greedy').classList.remove('on');
+/* Mikulás „Ho-ho-hóóó!” étel kiválasztásakor: mély hang (felolvasó) + csengettyű; a ♪ gombbal együtt némítható */
+let sfx=null;
+function hoho(){
+  if(!ls.get('vacsi.music',true)) return;
+  try{ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance('Ho, ho, hooo!'); const vs=speechSynthesis.getVoices();
+      u.voice=vs.find(v=>/^en/i.test(v.lang)&&/male|daniel|fred|alex|george|arthur/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null; u.lang='en-US'; u.pitch=.2; u.rate=.7; u.volume=1;
+      speechSynthesis.cancel(); speechSynthesis.speak(u) } }catch(e){}
+  try{ sfx=sfx||new (window.AudioContext||window.webkitAudioContext)(); sfx.resume(); const t0=sfx.currentTime+.05;
+    for(let i=0;i<14;i++){ const tm=t0+i*.075+(i%2?.02:0); [2637,3136,3520].forEach((f,k)=>{ const o=sfx.createOscillator(), g=sfx.createGain(); o.type='triangle'; o.frequency.value=f*(1+(i%3)*.01);
+      g.gain.setValueAtTime(0,tm); g.gain.linearRampToValueAtTime(.05/(k+1),tm+.005); g.gain.exponentialRampToValueAtTime(.0005,tm+.35); o.connect(g).connect(sfx.destination); o.start(tm); o.stop(tm+.4) }) } }catch(e){}
+}
+function showGift(){ $('gH').textContent=t('Köszönjük, {0}!',names[me]); $('gift').classList.add('on'); setTimeout(()=>$('gOk').focus(),300) }
+$('gOk').onclick=()=>$('gift').classList.remove('on');
+
+/* ---------- events ---------- */
+$('grid').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.id==='addBtn') return addSheet(); if(b.dataset.id) dishSheet(b.dataset.id) });
+$('tabs').addEventListener('click',e=>{ const b=e.target.closest('[data-day]'); if(!b) return; day=+b.dataset.day; render() });
+$('meBtn').onclick=whoSheet; $('setBtn').onclick=setSheet;
+$('q').addEventListener('input',e=>{ q=e.target.value.trim().toLowerCase(); renderGrid() });
+setInterval(()=>{ if(db) subVotes(); else if(mode==='local'){ const k0=dayKey(0); for(const k in votes) if(votes[k].date<k0) delete votes[k] } render() },30000);
+
+/* snow */
+const hd=document.querySelector('header');
+for(let i=0;i<18;i++){ const f=document.createElement('span'); f.className='flake'; f.style.left=Math.random()*100+'%'; f.style.animationDuration=(6+Math.random()*8)+'s'; f.style.animationDelay=(-Math.random()*12)+'s'; const s=2+Math.random()*3; f.style.width=f.style.height=s+'px'; hd.appendChild(f) }
+/* rénszarvas szán – december 31-ig átsuhan a fejléc hátterében */
+if(new Date()<new Date(2027,0,1)){ const r=(x,nose)=>`<g transform="translate(${x} 20)"><ellipse rx="8" ry="3.8" fill="#a9763f"/><path d="M5-1l4-6" stroke="#a9763f" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="-8" r="2.7" fill="#a9763f"/><path d="M9-10l-2-5M8-13l-3-1M11-10l1-5M11-13l3-1" stroke="#d9b25f" stroke-width="1" stroke-linecap="round"/><path d="M-5 3l-2 6M-2 3l1 6M4 3l-1 6M6 3l3 5" stroke="#a9763f" stroke-width="1.5" stroke-linecap="round"/>${nose?'<circle cx="12.6" cy="-7.4" r="1.3" fill="#ff5a6a"/>':''}</g>`;
+  const s=document.createElement('div'); s.className='sleigh'; s.setAttribute('aria-hidden','true');
+  s.innerHTML=`<svg viewBox="0 0 120 40"><g class="bob"><path d="M38 20Q52 14 64 19M38 21Q68 23 88 19" fill="none" stroke="#d9b25f" stroke-width="1"/><path d="M4 33h30q5 0 7-5" fill="none" stroke="#d9b25f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 19h22q6 0 8-6h3q-1 16-15 16H10z" fill="#c8384a"/><circle cx="20" cy="12" r="4" fill="#f6efe2"/><path d="M16 11l5-9 4 9z" fill="#c8384a"/><circle cx="21" cy="2.5" r="1.4" fill="#fff"/>${r(64)}${r(88,1)}</g><g fill="#f6efe2"><circle cx="-2" cy="16" r=".9"/><circle cx="-8" cy="22" r=".7"/><circle cx="-14" cy="14" r=".6"/></g></svg>`;
+  hd.appendChild(s) }
+
+/* égből hulló kis karácsonyfák (rénszarvas méretben), december 31-ig */
+if(new Date()<new Date(2027,0,1)) setInterval(()=>{ if(document.hidden||Math.random()<.15) return;
+  const f=document.createElement('div'); f.className='ftree'; f.setAttribute('aria-hidden','true'); f.style.left=(8+Math.random()*80)+'%';
+  f.innerHTML='<svg viewBox="0 0 30 40"><path d="M15 3l7 10h-4l7 9h-5l7 10H3l7-10H5l7-9H8z" fill="#2f7d4f"/><rect x="13" y="32" width="4" height="6" rx="1" fill="#8a5a33"/><circle cx="15" cy="3" r="2.4" fill="#d9b25f"/><circle cx="11" cy="20" r="1.4" fill="#c8384a"/><circle cx="19" cy="25" r="1.4" fill="#c8384a"/><circle cx="16" cy="14" r="1.2" fill="#f6efe2"/></svg>';
+  hd.appendChild(f); setTimeout(()=>f.remove(),8000) },3000);
+
+/* halk háttérzene: Csendes éj (közkincs), zenedoboz-hangzással, a böngészőben előállítva */
+{
+  const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,A:880,B:987.77,c:1046.5,d:1174.66,e:1318.51,f:1396.91};
+  const SONG='G3A1G2E6G3A1G2E6d4d2B6c4c2G6A4A2c3B1A2G3A1G2E6A4A2c3B1A2G3A1G2E6d4d2f3d1B2c6e6c3G1E2G3F1D2C12';
+  const notes=[...SONG.matchAll(/([A-Ga-f])(\d+)/g)].map(m=>[F[m[1]],+m[2]]), EI=.22;
+  let ctx=null, gain=null, loopT=null, on=ls.get('vacsi.music',true);
+  const play=()=>{ if(ctx.state!=='running'){ loopT=setTimeout(play,1500); return } let tm=ctx.currentTime+.1;
+    notes.forEach(([f,len])=>{ [[f,1],[f/2,.35]].forEach(([fr,vol])=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=fr;
+      g.gain.setValueAtTime(0,tm); g.gain.linearRampToValueAtTime(vol,tm+.02); g.gain.exponentialRampToValueAtTime(.001,tm+Math.max(.9,len*EI*1.4));
+      o.connect(g).connect(gain); o.start(tm); o.stop(tm+Math.max(1,len*EI*1.5)) }); tm+=len*EI });
+    loopT=setTimeout(play,(tm-ctx.currentTime+2.5)*1000) };
+  const start=()=>{ if(!on) return; try{ if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)(); gain=ctx.createGain(); gain.gain.value=.045; gain.connect(ctx.destination); play() } else ctx.resume() }catch(e){ console.error(e) } };
+  const stop=()=>{ if(ctx) ctx.suspend() };
+  const icon=()=>{ $('musBtn').classList.toggle('off',!on); $('musBtn').setAttribute('aria-pressed',on) };
+  $('musBtn').onclick=e=>{ e.stopPropagation(); on=!on; ls.set('vacsi.music',on); icon(); on?start():stop() };
+  ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,start,{once:true}));
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); else if(on&&ctx) ctx.resume() });
+  icon();
+}
+
+applyStatic(); applyBg(); render();
+if(me==null) setTimeout(whoSheet,400);
+
+/* install hint */
+{
+  const ua=navigator.userAgent;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const inApp=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(ua);
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const share='<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+  const box=$('inst'), txt=$('instT');
+  const show=h=>{ if(standalone||ls.get('vacsi.instX',0)>Date.now()) return; txt.innerHTML=h; box.classList.add('on') };
+  $('instX').onclick=()=>{ box.classList.remove('on'); ls.set('vacsi.instX',Date.now()+7*864e5) };
+  if(inApp) show(`<b>${t('Szavazhatsz itt is!')}</b>${t('Ha a telefonodra is kiraknád: koppints jobb felül a ••• gombra, majd „Megnyitás böngészőben”, és ott tedd a főképernyőre.')}`);
+  else if(ios) show(`<b>${t('Tedd ki a főképernyőre')}</b>${t('Koppints lent a {0} Megosztás gombra, majd „Főképernyőhöz adás”. Utána appként nyílik meg.',share)}`);
+  window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); const ev=e;
+    show(`<b>${t('Telepítsd az appot')}</b>${t('Egy koppintás, és ott lesz a többi app mellett.')}<br><button class="go" id="instGo">${t('Telepítés')}</button>`);
+    const b=$('instGo'); if(b) b.onclick=async()=>{ box.classList.remove('on'); try{ await ev.prompt() }catch{} } });
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+/* connect: Firebase Firestore */
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+async function firebaseDb(cfg){
+  const [A,F]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-firestore.js')]);
+  const fs=F.getFirestore(A.initializeApp(cfg));
+  const snap=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
+  const coll=q=>({ where:(f,o,v)=>coll(F.query(q,F.where(f,o,v))), onSnapshot:(cb,e)=>F.onSnapshot(q,s=>cb({docs:s.docs.map(snap)}),e) });
+  return {
+    doc:p=>{ const r=F.doc(fs,p); return { set:d=>F.setDoc(r,d), delete:()=>F.deleteDoc(r), onSnapshot:(cb,e)=>F.onSnapshot(r,s=>cb(snap(s)),e) } },
+    collection:p=>coll(F.collection(fs,p))
+  };
+}
+const cfg=window.FIREBASE_CONFIG;
+if(cfg&&cfg.projectId){
+  firebaseDb(cfg).then(x=>{ db=x; startDb() }).catch(e=>{ console.error(e); mode='local'; fromLocal(); say(t('Nincs kapcsolat – csak ezen a telefonon mentünk')) });
+} else { mode='local'; fromLocal() }
+}
+</script>
+</body>
+</html>
